@@ -27,8 +27,9 @@ import {
   type Topic,
 } from "@/lib/data";
 import { getCachedChapters } from "@/lib/content";
-import { ShikhoHeader, CastButton, Toast, useToast, NoticeBar, QuizConfigModal, type QuizConfig } from "@/components";
+import { ShikhoHeader, CastButton, Toast, useToast, QuizConfigModal, type QuizConfig } from "@/components";
 import AIThinking from "@/components/AIThinking";
+import HLSVideoPlayer from "@/components/HLSVideoPlayer";
 import { useChromecast } from "@/hooks/useChromecast";
 import { generateScrollablePDFHTML } from "@/lib/castHelpers";
 
@@ -206,6 +207,10 @@ export default function TopicContentPage() {
     return url.includes('vimeo.com');
   };
 
+  const isHLSUrl = (url: string): boolean => {
+    return url.includes('.m3u8');
+  };
+
   const getYouTubeEmbedUrl = (url: string): string => {
     const videoId = url.includes('v=')
       ? url.split('v=')[1].split('&')[0]
@@ -369,6 +374,80 @@ export default function TopicContentPage() {
 
   const toggleSection = (section: "book" | "video" | "ai") => {
     setExpandedSection(expandedSection === section ? null : section);
+  };
+
+  // Print Quiz for Hardcopy Distribution (without correct answers)
+  const handlePrintQuiz = () => {
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) return;
+
+    const html = `
+      <!DOCTYPE html>
+      <html lang="bn">
+      <head>
+        <meta charset="UTF-8">
+        <title>কুইজ - ${topic?.name || 'প্রশ্নপত্র'}</title>
+        <style>
+          @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap');
+          * { box-sizing: border-box; margin: 0; padding: 0; }
+          body {
+            font-family: 'Noto Sans Bengali', sans-serif;
+            padding: 40px;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+          }
+          .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #333; padding-bottom: 20px; }
+          .header h1 { font-size: 24px; margin-bottom: 10px; }
+          .header p { color: #666; font-size: 14px; }
+          .info-box { display: flex; gap: 20px; margin-bottom: 30px; }
+          .info-field { flex: 1; border-bottom: 1px solid #999; padding: 10px 0; }
+          .info-field label { font-weight: 600; margin-right: 10px; }
+          .question { margin-bottom: 25px; page-break-inside: avoid; }
+          .question-text { font-weight: 600; margin-bottom: 12px; font-size: 16px; }
+          .options { margin-left: 20px; }
+          .option { padding: 8px 0; display: flex; align-items: flex-start; gap: 10px; }
+          .option-letter { font-weight: 600; min-width: 25px; }
+          @media print {
+            body { padding: 20px; }
+            .question { page-break-inside: avoid; }
+          }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <h1>${topic?.name || 'কুইজ প্রশ্নপত্র'}</h1>
+          <p>${chapterName} | ${CLASS_LABELS[classId]} | ${subject?.name || ''}</p>
+        </div>
+
+        <div class="info-box">
+          <div class="info-field"><label>নাম:</label></div>
+          <div class="info-field"><label>রোল:</label></div>
+          <div class="info-field"><label>তারিখ:</label></div>
+        </div>
+
+        ${quizQuestions.map((q, idx) => `
+          <div class="question">
+            <div class="question-text">${idx + 1}. ${q.question}</div>
+            <div class="options">
+              ${q.options.map((opt, optIdx) => `
+                <div class="option">
+                  <span class="option-letter">${['ক', 'খ', 'গ', 'ঘ'][optIdx]}.</span>
+                  <span>${opt}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `).join('')}
+      </body>
+      </html>
+    `;
+
+    printWindow.document.write(html);
+    printWindow.document.close();
+    printWindow.onload = () => {
+      printWindow.print();
+    };
   };
 
   // AI Quiz Generation using API
@@ -685,9 +764,6 @@ export default function TopicContentPage() {
         }
       />
 
-      {/* Notice Ticker Bar */}
-      <NoticeBar />
-
       {/* Main Content */}
       <main className="max-w-4xl mx-auto px-4 py-6 pb-32 space-y-4">
         
@@ -850,8 +926,9 @@ export default function TopicContentPage() {
             {/* Video Header with Cast Button */}
             <div className="bg-orange-50 border-b border-orange-100 px-4 py-3 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/>
+                <svg className="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <span className="text-orange-700 font-medium text-sm">
                   {topic?.video?.title || "ভিডিও লেকচার"}
@@ -894,6 +971,14 @@ export default function TopicContentPage() {
                         title={topic.video.title}
                         allow="autoplay; fullscreen; picture-in-picture"
                         allowFullScreen
+                      />
+                    ) : isHLSUrl(topic.video.url) ? (
+                      /* HLS streams (.m3u8) - use HLS player with proxy */
+                      <HLSVideoPlayer
+                        src={topic.video.url}
+                        title={topic.video.title}
+                        thumbnail={topic.video.thumbnail}
+                        className="w-full h-full"
                       />
                     ) : videoError ? (
                       /* Fallback: If HTML5 video fails, try iframe */
@@ -943,17 +1028,13 @@ export default function TopicContentPage() {
                       </svg>
                       {topic.video.duration}
                     </span>
-                    <a
-                      href={topic.video.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[#cf278d] hover:underline flex items-center gap-1"
-                    >
-                      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816z"/>
+                    <span className="flex items-center gap-1 text-green-600">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
-                      YouTube এ দেখুন
-                    </a>
+                      ভিডিও লেকচার
+                    </span>
                   </div>
                 </div>
               )}
@@ -1099,19 +1180,28 @@ export default function TopicContentPage() {
                         </div>
 
                         {/* Action Buttons */}
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-3 gap-3">
                           <button
                             onClick={() => {
                               setQuizQuestions([]);
                               setCorrectStudents({});
                               setRequestedQuestionCount(null);
                             }}
-                            className="bg-white border-2 border-gray-300 text-gray-700 py-3.5 px-6 rounded-xl font-semibold hover:bg-gray-50 transition-all flex items-center justify-center gap-2"
+                            className="bg-white border-2 border-gray-300 text-gray-700 py-3.5 px-4 rounded-xl font-semibold hover:bg-gray-50 transition-all flex items-center justify-center gap-2"
                           >
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                             </svg>
-                            নতুন কুইজ তৈরি করুন
+                            নতুন কুইজ
+                          </button>
+                          <button
+                            onClick={handlePrintQuiz}
+                            className="bg-white border-2 border-blue-400 text-blue-600 py-3.5 px-4 rounded-xl font-semibold hover:bg-blue-50 transition-all flex items-center justify-center gap-2"
+                          >
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                            </svg>
+                            প্রিন্ট করুন
                           </button>
                           <button
                             onClick={() => {
@@ -1121,7 +1211,7 @@ export default function TopicContentPage() {
                               setQuizCompleted(false);
                               success('কুইজ সম্পন্ন হয়েছে!');
                             }}
-                            className="bg-gradient-to-r from-green-600 to-emerald-600 text-white py-3.5 px-6 rounded-xl font-semibold hover:from-green-700 hover:to-emerald-700 transition-all flex items-center justify-center gap-2 shadow-lg"
+                            className="bg-gradient-to-r from-green-600 to-emerald-600 text-white py-3.5 px-4 rounded-xl font-semibold hover:from-green-700 hover:to-emerald-700 transition-all flex items-center justify-center gap-2 shadow-lg"
                           >
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />

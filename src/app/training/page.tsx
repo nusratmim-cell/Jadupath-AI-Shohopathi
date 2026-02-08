@@ -13,7 +13,7 @@ import {
   getNextTopicToLearn,
   toBengaliNumber,
 } from "@/lib/data";
-import { ShikhoHeader, NoticeBar } from "@/components";
+import { ShikhoHeader } from "@/components";
 
 export default function TrainingPage() {
   const router = useRouter();
@@ -67,9 +67,6 @@ export default function TrainingPage() {
           </div>
         }
       />
-
-      {/* Notice Ticker Bar */}
-      <NoticeBar />
 
       <main className="max-w-4xl mx-auto px-4 py-4 space-y-4">
         {/* Overall Progress Card */}

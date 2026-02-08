@@ -292,7 +292,7 @@ export default function AuthPage() {
 
         {/* Footer */}
         <p className="text-center text-white/80 text-sm mt-6 drop-shadow">
-          © ২০২৬ জাদুপাথ টেকনোলজিস লিমিটেড
+          © ২০২৬ জাদু পাঠ টেকনোলজিস লিমিটেড
         </p>
       </div>
     </div>

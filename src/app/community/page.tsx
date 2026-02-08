@@ -10,7 +10,7 @@ import {
   type TeacherProfile,
 } from "@/lib/auth";
 import { toBengaliNumber } from "@/lib/data";
-import { BottomNav, ShikhoHeader, NoticeBar } from "@/components";
+import { BottomNav, ShikhoHeader } from "@/components";
 
 interface Post {
   id: string;
@@ -269,9 +269,6 @@ export default function CommunityPage() {
           </div>
         }
       />
-
-      {/* Notice Ticker Bar */}
-      <NoticeBar />
 
       <main className="px-6 py-6">
         {/* Create Post Button - Tablet Optimized */}

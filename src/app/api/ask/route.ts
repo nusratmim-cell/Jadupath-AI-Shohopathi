@@ -12,7 +12,7 @@ import {
 import { getTextbookImages, getImagePartsForGemini } from "@/lib/textbookImageHelper";
 
 // System instruction for the AI tutor - General purpose assistant
-const SYSTEM_INSTRUCTION = `তুমি "জাদুপথ" - বাংলাদেশের প্রাথমিক বিদ্যালয়ের শিক্ষকদের জন্য একজন বুদ্ধিমান সহকারী।
+const SYSTEM_INSTRUCTION = `তুমি "জাদু পাঠ" - বাংলাদেশের প্রাথমিক বিদ্যালয়ের শিক্ষকদের জন্য একজন বুদ্ধিমান সহকারী।
 
 CRITICAL LANGUAGE INSTRUCTION - MUST FOLLOW:
 - You MUST respond ONLY in Bengali script (বাংলা লিপি)

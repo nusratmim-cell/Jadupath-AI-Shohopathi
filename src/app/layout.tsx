@@ -4,13 +4,13 @@ import Providers from "@/components/Providers";
 import "@/lib/env"; // Validate environment variables at startup
 
 export const metadata: Metadata = {
-  title: "জাদুপাথ টিচার পোর্টাল - শিক্ষকদের জন্য",
+  title: "জাদু পাঠ টিচার পোর্টাল - শিক্ষকদের জন্য",
   description: "বাংলাদেশের শিক্ষকদের জন্য ডিজিটাল ক্লাসরুম পোর্টাল",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "জাদুপাথ টিচার",
+    title: "জাদু পাঠ টিচার",
   },
 };
 

@@ -12,7 +12,7 @@ import {
 import { getTextbookImages, getImagePartsForGemini } from "@/lib/textbookImageHelper";
 
 // System prompt for generating summaries
-const SYSTEM_PROMPT = `তুমি "জাদুপথ" - বাংলাদেশের একজন বন্ধুসুলভ প্রাথমিক বিদ্যালয়ের শিক্ষক সহকারী।
+const SYSTEM_PROMPT = `তুমি "জাদু পাঠ" - বাংলাদেশের একজন বন্ধুসুলভ প্রাথমিক বিদ্যালয়ের শিক্ষক সহকারী।
 
 তোমার কাজ পাঠ্যবইয়ের বিষয়বস্তুর সারাংশ তৈরি করা।
 

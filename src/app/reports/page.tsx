@@ -27,7 +27,7 @@ import {
   type AttendanceRecord,
   type ReportCard,
 } from "@/lib/data";
-import { ShikhoHeader, Toast, useToast, NoticeBar } from "@/components";
+import { ShikhoHeader, Toast, useToast } from "@/components";
 import KhataOCRModal from "@/components/KhataOCRModal";
 import { generateReportCardPDF } from "@/lib/pdfGenerator";
 
@@ -238,15 +238,30 @@ export default function ReportsPage() {
         }
       />
 
-      {/* Notice Ticker Bar */}
-      <NoticeBar />
-
       <main className="max-w-4xl mx-auto px-4 py-6">
         
         {/* ==================== OVERVIEW ==================== */}
         {viewMode === "overview" && (
           <div className="space-y-6 animate-fadeIn">
-            {/* Term & Class Selection */}
+            {/* Current Term Info - FIRST for context */}
+            <div className="gradient-blue-pink rounded-2xl p-5 text-white shadow-lg">
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 bg-white/20 rounded-xl flex items-center justify-center">
+                  <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                </div>
+                <div>
+                  <p className="text-white/80 text-sm">বর্তমান সাময়িক</p>
+                  <h2 className="text-xl font-bold">{getTermName(selectedTerm)} {selectedYear}</h2>
+                  <p className="text-white/80 text-sm mt-1">
+                    {students.length} জন শিক্ষার্থী • {CLASS_LABELS[selectedClass]}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Term & Class Selection - SECOND for filtering */}
             <div className="bg-white rounded-2xl p-4 shadow-md">
               <div className="grid grid-cols-2 gap-4">
                 <div>
@@ -274,24 +289,6 @@ export default function ReportsPage() {
                       </option>
                     ))}
                   </select>
-                </div>
-              </div>
-            </div>
-
-            {/* Current Term Info */}
-            <div className="gradient-blue-pink rounded-2xl p-5 text-white shadow-lg">
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 bg-white/20 rounded-xl flex items-center justify-center">
-                  <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                </div>
-                <div>
-                  <p className="text-white/80 text-sm">বর্তমান সাময়িক</p>
-                  <h2 className="text-xl font-bold">{getTermName(getCurrentTerm())} {getCurrentYear()}</h2>
-                  <p className="text-white/80 text-sm mt-1">
-                    {students.length} জন শিক্ষার্থী • {CLASS_LABELS[selectedClass]}
-                  </p>
                 </div>
               </div>
             </div>
@@ -693,7 +690,7 @@ export default function ReportsPage() {
                     </svg>
                   </div>
                 </div>
-                <h2 className="text-2xl font-bold text-center print:text-black">জাদুপথ একাডেমি</h2>
+                <h2 className="text-2xl font-bold text-center print:text-black">জাদু পাঠ একাডেমি</h2>
                 <p className="text-center text-white/90 text-lg mt-1 print:text-gray-700">প্রগতি প্রতিবেদন</p>
                 <p className="text-center text-white/70 mt-2 print:text-gray-500">{getTermName(reportCard.term)} - {reportCard.year}</p>
               </div>
@@ -916,7 +913,7 @@ export default function ReportsPage() {
                 </div>
                 <div className="mt-6 flex justify-between items-center text-sm text-slate-500">
                   <p>তৈরির তারিখ: {reportCard.generatedAt ? new Date(reportCard.generatedAt).toLocaleDateString('bn-BD') : new Date().toLocaleDateString('bn-BD')}</p>
-                  <p>জাদুপথ একাডেমি © {new Date().getFullYear()}</p>
+                  <p>জাদু পাঠ একাডেমি © {new Date().getFullYear()}</p>
                 </div>
               </div>
             </div>
@@ -955,7 +952,7 @@ export default function ReportsPage() {
                         attendance: typeof reportCard.attendance === 'object'
                           ? reportCard.attendance
                           : { totalDays: 100, presentDays: Math.round(reportCard.attendance), percentage: reportCard.attendance },
-                        schoolName: "জাদুপথ একাডেমি",
+                        schoolName: "জাদু পাঠ একাডেমি",
                       });
                     } catch (err) {
                       console.error("PDF generation error:", err);

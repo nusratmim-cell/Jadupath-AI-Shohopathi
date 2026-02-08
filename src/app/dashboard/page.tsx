@@ -10,7 +10,7 @@ import {
   type SessionUser,
   type TeacherProfile,
 } from "@/lib/auth";
-import { CLASS_LABELS, toBengaliNumber, getNextTopicToLearn, getCourseCompletionStats, getTotalCompletedChapters, getTotalCompletedTopics, getTotalChapters, getTotalTopics, getVideosWatchedCount } from "@/lib/data";
+import { CLASS_LABELS, toBengaliNumber, getNextTopicToLearn, getCourseCompletionStats, getTotalCompletedChapters, getTotalCompletedTopics, getTotalChapters, getTotalTopics, getVideosWatchedCount, getActivityStreakDays, getAIToolUsageCount } from "@/lib/data";
 import { BottomNav, AvatarDisplay } from "@/components";
 
 const BENGALI_DAYS = ["রবিবার", "সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার", "শনিবার"];
@@ -63,6 +63,41 @@ export default function DashboardPage() {
   const completedTopics = useMemo(() => user ? getTotalCompletedTopics(user.id) : 0, [user]);
   const totalTopics = useMemo(() => getTotalTopics(), []);
   const videosWatched = useMemo(() => user ? getVideosWatchedCount(user.id) : 0, [user]);
+
+  // Activity streak and AI usage with real-time updates
+  const [streakDays, setStreakDays] = useState(0);
+  const [aiUsageCount, setAiUsageCount] = useState(0);
+
+  // Fetch activity data and listen for updates
+  useEffect(() => {
+    if (!user) return;
+
+    // Initial fetch
+    setStreakDays(getActivityStreakDays(user.id));
+    setAiUsageCount(getAIToolUsageCount(user.id));
+
+    // Listen for activity updates
+    const handleActivityUpdate = (event: CustomEvent) => {
+      if (event.detail?.teacherId === user.id) {
+        setStreakDays(getActivityStreakDays(user.id));
+      }
+    };
+
+    const handleAIUsageUpdate = (event: CustomEvent) => {
+      if (event.detail?.teacherId === user.id) {
+        setAiUsageCount(getAIToolUsageCount(user.id));
+        setStreakDays(getActivityStreakDays(user.id)); // AI usage also updates streak
+      }
+    };
+
+    window.addEventListener('activityUpdated', handleActivityUpdate as EventListener);
+    window.addEventListener('aiUsageUpdated', handleAIUsageUpdate as EventListener);
+
+    return () => {
+      window.removeEventListener('activityUpdated', handleActivityUpdate as EventListener);
+      window.removeEventListener('aiUsageUpdated', handleAIUsageUpdate as EventListener);
+    };
+  }, [user]);
 
   useEffect(() => {
     const currentUser = getCurrentUser();
@@ -370,77 +405,59 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        {/* Quick Actions */}
+        {/* Activity Streak Section */}
         <section className="mt-6">
           <div className="flex items-center gap-2.5 mb-3">
-            <div className="w-9 h-9 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-lg flex items-center justify-center shadow-md">
+            <div className="w-9 h-9 bg-gradient-to-br from-orange-500 to-red-500 rounded-lg flex items-center justify-center shadow-md">
               <svg className="w-5 h-5 text-white" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
+                <path fillRule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z" clipRule="evenodd" />
               </svg>
             </div>
-            <h2 className="text-xl font-bold text-gray-900">দ্রুত অ্যাক্সেস</h2>
+            <h2 className="text-xl font-bold text-gray-900">আপনার অ্যাক্টিভিটি</h2>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            {/* Students */}
-            <button
-              onClick={() => router.push("/students")}
-              className="bg-gradient-to-br from-blue-50 to-indigo-50 p-4 rounded-xl text-left active:scale-[0.98] transition-all hover:shadow-md border border-blue-100 group"
-            >
-              <div className="w-11 h-11 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center mb-3 shadow-md group-hover:scale-105 transition-transform">
-                <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
-                  <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z" />
-                </svg>
+          <div className="bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 rounded-2xl p-4 border border-orange-100 shadow-sm">
+            <div className="grid grid-cols-2 gap-4">
+              {/* Streak Days */}
+              <div className="bg-white rounded-xl p-4 text-center border border-orange-100 shadow-sm hover:shadow-md transition-shadow">
+                <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-amber-500 rounded-xl flex items-center justify-center mx-auto mb-2.5 shadow-sm">
+                  <svg className="w-5 h-5 text-white" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <p className="text-2xl font-bold text-gray-900 mb-0.5">
+                  {toBengaliNumber(streakDays)}
+                </p>
+                <p className="text-sm text-gray-500 font-medium">দিন স্ট্রিক</p>
               </div>
-              <p className="font-bold text-gray-900 text-base mb-0.5">শিক্ষার্থী</p>
-              <p className="text-xs text-gray-600">তালিকা দেখুন</p>
-            </button>
 
-            {/* Reports */}
-            <button
-              onClick={() => router.push("/reports")}
-              className="bg-gradient-to-br from-pink-50 to-rose-50 p-4 rounded-xl text-left active:scale-[0.98] transition-all hover:shadow-md border border-pink-100 group"
-            >
-              <div className="w-11 h-11 bg-gradient-to-br from-pink-500 to-rose-600 rounded-lg flex items-center justify-center mb-3 shadow-md group-hover:scale-105 transition-transform">
-                <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V7.414A2 2 0 0015.414 6L12 2.586A2 2 0 0010.586 2H6zm2 10a1 1 0 10-2 0v3a1 1 0 102 0v-3zm2-3a1 1 0 011 1v5a1 1 0 11-2 0v-5a1 1 0 011-1zm4-1a1 1 0 10-2 0v7a1 1 0 102 0V8z" clipRule="evenodd" />
-                </svg>
+              {/* AI Usage */}
+              <div className="bg-white rounded-xl p-4 text-center border border-purple-100 shadow-sm hover:shadow-md transition-shadow">
+                <div className="w-10 h-10 bg-gradient-to-br from-violet-500 to-purple-600 rounded-xl flex items-center justify-center mx-auto mb-2.5 shadow-sm">
+                  <svg className="w-5 h-5 text-white" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M5 2a1 1 0 011 1v1h1a1 1 0 010 2H6v1a1 1 0 01-2 0V6H3a1 1 0 010-2h1V3a1 1 0 011-1zm0 10a1 1 0 011 1v1h1a1 1 0 110 2H6v1a1 1 0 11-2 0v-1H3a1 1 0 110-2h1v-1a1 1 0 011-1zM12 2a1 1 0 01.967.744L14.146 7.2 17.5 9.134a1 1 0 010 1.732l-3.354 1.935-1.18 4.455a1 1 0 01-1.933 0L9.854 12.8 6.5 10.866a1 1 0 010-1.732l3.354-1.935 1.18-4.455A1 1 0 0112 2z" />
+                  </svg>
+                </div>
+                <p className="text-2xl font-bold text-gray-900 mb-0.5">
+                  {toBengaliNumber(aiUsageCount)}
+                </p>
+                <p className="text-sm text-gray-500 font-medium">AI ব্যবহার</p>
               </div>
-              <p className="font-bold text-gray-900 text-base mb-0.5">রিপোর্ট</p>
-              <p className="text-xs text-gray-600">ফলাফল দেখুন</p>
-            </button>
+            </div>
 
-            {/* Community */}
-            <button
-              onClick={() => router.push("/community")}
-              className="bg-gradient-to-br from-purple-50 to-violet-50 p-4 rounded-xl text-left active:scale-[0.98] transition-all hover:shadow-md border border-purple-100 group"
-            >
-              <div className="w-11 h-11 bg-gradient-to-br from-purple-500 to-violet-600 rounded-lg flex items-center justify-center mb-3 shadow-md group-hover:scale-105 transition-transform">
-                <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
-                  <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z" />
-                </svg>
+            {/* Motivational Message */}
+            {streakDays > 0 && (
+              <div className="mt-3 pt-3 border-t border-orange-100/50">
+                <p className="text-sm text-amber-700 font-medium text-center">
+                  {streakDays >= 7 ? "অসাধারণ! আপনি এক সপ্তাহ ধরে সক্রিয় আছেন!" :
+                   streakDays >= 3 ? "দারুণ করছেন! চালিয়ে যান!" :
+                   "ভালো শুরু! স্ট্রিক বাড়ান!"}
+                </p>
               </div>
-              <p className="font-bold text-gray-900 text-base mb-0.5">কমিউনিটি</p>
-              <p className="text-xs text-gray-600">সবার সাথে যুক্ত হন</p>
-            </button>
-
-            {/* Lesson Plans */}
-            <button
-              onClick={() => router.push("/lesson-plans")}
-              className="bg-gradient-to-br from-green-50 to-emerald-50 p-4 rounded-xl text-left active:scale-[0.98] transition-all hover:shadow-md border border-green-100 group"
-            >
-              <div className="w-11 h-11 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg flex items-center justify-center mb-3 shadow-md group-hover:scale-105 transition-transform">
-                <svg className="w-6 h-6 text-white" viewBox="0 0 20 20" fill="currentColor">
-                  <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
-                  <path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clipRule="evenodd" />
-                </svg>
-              </div>
-              <p className="font-bold text-gray-900 text-base mb-0.5">লেসন প্ল্যান</p>
-              <p className="text-xs text-gray-600">পাঠ পরিকল্পনা</p>
-            </button>
+            )}
           </div>
-
         </section>
+
       </main>
 
       <BottomNav active="home" />

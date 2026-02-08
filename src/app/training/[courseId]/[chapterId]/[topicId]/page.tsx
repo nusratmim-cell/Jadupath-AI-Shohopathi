@@ -481,7 +481,7 @@ export default function TopicLearningPage() {
                     : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                 }`}
               >
-                জাদু সহায়ক
+                AI সহায়ক
               </button>
             </div>
           </div>
@@ -838,7 +838,7 @@ export default function TopicLearningPage() {
           {/* AI Tab */}
           {activeTab === "ai" && (
             <div className="bg-white rounded-xl shadow-lg p-4 h-[550px] flex flex-col">
-              <h2 className="text-base font-bold text-gray-800 mb-3">জাদু সহায়ক</h2>
+              <h2 className="text-base font-bold text-gray-800 mb-3">AI সহায়ক</h2>
 
               {/* Messages Area */}
               <div className="flex-1 overflow-y-auto mb-3 space-y-2 bg-gray-50 rounded-lg p-3">

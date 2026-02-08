@@ -706,6 +706,8 @@ const CLASS_PROGRESS_KEY = "shikho_class_progress";
 const TODAY_STATS_KEY = "shikho_today_stats";
 const COMPLETED_TOPICS_KEY = "shikho_completed_topics";
 const TRAINING_PROGRESS_KEY = "shikho_training_progress";
+const ACTIVITY_DATES_KEY = "shikho_activity_dates";
+const AI_USAGE_KEY = "shikho_ai_usage";
 
 // ==================== CLASS PROGRESS TRACKING ====================
 
@@ -906,6 +908,8 @@ export const saveTodayAttendance = (
   const absentStudentIds = allStudentIds.filter(id => !presentStudentIds.includes(id));
   saveAttendance(classId, teacherId, today, presentStudentIds, absentStudentIds, subjectId);
   updateTodayClassStats(teacherId, classId, { attendance: presentStudentIds.length });
+  // Record activity for streak tracking
+  recordActivity(teacherId);
 };
 
 // ==================== HELPER FUNCTIONS ====================
@@ -993,8 +997,88 @@ export const getVideosWatchedCount = (teacherId: string): number => {
   return 0;
 };
 
+// Activity tracking types
+interface ActivityRecord {
+  teacherId: string;
+  dates: string[]; // Array of ISO date strings (YYYY-MM-DD)
+}
+
+interface AIUsageRecord {
+  teacherId: string;
+  toolName: string;
+  usedAt: string;
+}
+
+/**
+ * Records an activity for a teacher on the current date
+ * Call this whenever teacher does something meaningful (attendance, quiz, training, etc.)
+ */
+export const recordActivity = (teacherId: string): void => {
+  if (typeof window === "undefined") return;
+
+  const today = new Date().toISOString().split('T')[0];
+  const data = localStorage.getItem(ACTIVITY_DATES_KEY);
+  const allRecords: ActivityRecord[] = data ? JSON.parse(data) : [];
+
+  const existingIndex = allRecords.findIndex(r => r.teacherId === teacherId);
+
+  if (existingIndex !== -1) {
+    // Add today if not already recorded
+    if (!allRecords[existingIndex].dates.includes(today)) {
+      allRecords[existingIndex].dates.push(today);
+      // Keep only last 365 days of activity
+      allRecords[existingIndex].dates = allRecords[existingIndex].dates.slice(-365);
+    }
+  } else {
+    allRecords.push({ teacherId, dates: [today] });
+  }
+
+  localStorage.setItem(ACTIVITY_DATES_KEY, JSON.stringify(allRecords));
+
+  // Dispatch custom event for real-time updates
+  window.dispatchEvent(new CustomEvent('activityUpdated', { detail: { teacherId } }));
+};
+
+/**
+ * Calculates the consecutive activity streak days for a teacher
+ */
 export const getActivityStreakDays = (teacherId: string): number => {
-  return 0;
+  if (typeof window === "undefined") return 0;
+
+  const data = localStorage.getItem(ACTIVITY_DATES_KEY);
+  const allRecords: ActivityRecord[] = data ? JSON.parse(data) : [];
+
+  const record = allRecords.find(r => r.teacherId === teacherId);
+  if (!record || record.dates.length === 0) return 0;
+
+  // Sort dates in descending order (most recent first)
+  const sortedDates = [...record.dates].sort((a, b) => b.localeCompare(a));
+
+  const today = new Date().toISOString().split('T')[0];
+  const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+
+  // Check if user was active today or yesterday (streak continues)
+  if (sortedDates[0] !== today && sortedDates[0] !== yesterday) {
+    return 0; // Streak broken
+  }
+
+  let streak = 1;
+  let currentDate = new Date(sortedDates[0]);
+
+  for (let i = 1; i < sortedDates.length; i++) {
+    const prevDate = new Date(currentDate);
+    prevDate.setDate(prevDate.getDate() - 1);
+    const prevDateStr = prevDate.toISOString().split('T')[0];
+
+    if (sortedDates[i] === prevDateStr) {
+      streak++;
+      currentDate = prevDate;
+    } else {
+      break; // Gap found, streak ends
+    }
+  }
+
+  return streak;
 };
 
 export const getCurrentTerm = (): 1 | 2 | 3 => {
@@ -1073,6 +1157,8 @@ export const markTopicComplete = (
       quizScore,
     });
     localStorage.setItem(COMPLETED_TOPICS_KEY, JSON.stringify(allCompleted));
+    // Record activity for streak tracking
+    recordActivity(teacherId);
   }
 };
 
@@ -1099,6 +1185,8 @@ export const saveQuizSession = (session: QuizSession): void => {
   const sessions: QuizSession[] = data ? JSON.parse(data) : [];
   sessions.push(session);
   localStorage.setItem(QUIZ_SESSIONS_KEY, JSON.stringify(sessions));
+  // Record activity for streak tracking
+  recordActivity(session.teacherId);
 };
 
 export const getQuizSessionsForClass = (classId: string, teacherId: string): QuizSession[] => {
@@ -1378,6 +1466,9 @@ export const completeTrainingTopic = (
   saveAllTrainingProgress(allProgress);
 
   _trainingProgressCache.delete(teacherId);
+
+  // Record activity for streak tracking
+  recordActivity(teacherId);
 };
 
 export const recordFailedQuizAttempt = (
@@ -1491,7 +1582,7 @@ export const isTopicUnlocked = (
   const course = TRAINING_COURSES.find(c => c.id === courseId);
   if (!course) return false;
 
-  let allTopics: { courseId: string; chapterId: string; topicId: string }[] = [];
+  const allTopics: { courseId: string; chapterId: string; topicId: string }[] = [];
   course.chapters.forEach(chapter => {
     chapter.topics.forEach(topic => {
       allTopics.push({ courseId: course.id, chapterId: chapter.id, topicId: topic.id });
@@ -1595,7 +1686,17 @@ export const calculateGrade = (marks: number): string => {
 };
 
 export const getAIToolUsageCount = (teacherId: string, toolName?: string): number => {
-  return 0;
+  if (typeof window === "undefined") return 0;
+
+  const data = localStorage.getItem(AI_USAGE_KEY);
+  const allRecords: AIUsageRecord[] = data ? JSON.parse(data) : [];
+
+  let filtered = allRecords.filter(r => r.teacherId === teacherId);
+  if (toolName) {
+    filtered = filtered.filter(r => r.toolName === toolName);
+  }
+
+  return filtered.length;
 };
 
 export const getAllQuizSessions = (): QuizSession[] => {
@@ -1652,7 +1753,29 @@ export const getTermName = (termNumber: 1 | 2 | 3): string => {
 };
 
 export const trackAIToolUsage = (teacherId: string, toolName: string): void => {
-  // Placeholder for tracking AI tool usage
+  if (typeof window === "undefined") return;
+
+  const data = localStorage.getItem(AI_USAGE_KEY);
+  const allRecords: AIUsageRecord[] = data ? JSON.parse(data) : [];
+
+  allRecords.push({
+    teacherId,
+    toolName,
+    usedAt: new Date().toISOString(),
+  });
+
+  // Keep only last 1000 usage records per teacher to avoid storage bloat
+  const teacherRecords = allRecords.filter(r => r.teacherId === teacherId);
+  const otherRecords = allRecords.filter(r => r.teacherId !== teacherId);
+  const trimmedTeacherRecords = teacherRecords.slice(-1000);
+
+  localStorage.setItem(AI_USAGE_KEY, JSON.stringify([...otherRecords, ...trimmedTeacherRecords]));
+
+  // Also record this as an activity
+  recordActivity(teacherId);
+
+  // Dispatch custom event for real-time updates
+  window.dispatchEvent(new CustomEvent('aiUsageUpdated', { detail: { teacherId, toolName } }));
 };
 
 export const getAllMarks = (): StudentMark[] => {

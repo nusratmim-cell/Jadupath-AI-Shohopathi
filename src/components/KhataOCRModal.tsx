@@ -314,7 +314,7 @@ export default function KhataOCRModal({
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[100] p-4">
       <div className="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-[#4285f4] to-[#cf278d] text-white p-6 rounded-t-2xl">
+        <div className="sticky top-0 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-400 text-white p-6 rounded-t-2xl shadow-lg">
           <div className="flex items-center justify-between">
             <h2 className="text-2xl font-bold">
               {uploadType === 'written'
@@ -370,7 +370,7 @@ export default function KhataOCRModal({
                 />
                 <button
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-full border-2 border-dashed border-slate-300 rounded-xl p-8 hover:border-[#cf278d] hover:bg-[#cf278d]/5 transition flex flex-col items-center gap-3"
+                  className="w-full border-2 border-dashed border-slate-200 rounded-xl p-8 hover:border-pink-400 hover:bg-pink-50/50 transition-all duration-300 flex flex-col items-center gap-3"
                 >
                   <svg
                     className="w-12 h-12 text-slate-400"
@@ -449,7 +449,7 @@ export default function KhataOCRModal({
               <button
                 onClick={handleProcessImages}
                 disabled={selectedImages.length === 0}
-                className="w-full bg-gradient-to-r from-[#4285f4] to-[#cf278d] text-white rounded-xl p-4 font-bold disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-lg transition"
+                className="w-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white rounded-xl p-4 font-semibold shadow-md hover:shadow-lg hover:brightness-105 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
               >
                 প্রক্রিয়া করুন
               </button>
@@ -459,7 +459,7 @@ export default function KhataOCRModal({
           {/* Step 2: Processing */}
           {step === "processing" && (
             <div className="py-12 flex flex-col items-center gap-6">
-              <div className="w-16 h-16 border-4 border-[#cf278d] border-t-transparent rounded-full animate-spin"></div>
+              <div className="w-16 h-16 border-4 border-pink-400 border-t-transparent rounded-full animate-spin"></div>
               <p className="text-lg font-medium text-slate-700">
                 খাতা থেকে নম্বর উত্তোলন করা হচ্ছে...
               </p>
@@ -554,7 +554,7 @@ export default function KhataOCRModal({
                               onChange={(e) =>
                                 handleEditRow(idx, "rollNumber", e.target.value)
                               }
-                              className="w-20 p-2 border border-slate-300 rounded focus:border-[#cf278d] focus:outline-none"
+                              className="w-20 p-2 border border-slate-300 rounded focus:border-pink-400 focus:ring-2 focus:ring-pink-100 focus:outline-none"
                             />
                           </td>
                           <td className="p-2">
@@ -564,7 +564,7 @@ export default function KhataOCRModal({
                               onChange={(e) =>
                                 handleEditRow(idx, "name", e.target.value)
                               }
-                              className="w-full p-2 border border-slate-300 rounded focus:border-[#cf278d] focus:outline-none"
+                              className="w-full p-2 border border-slate-300 rounded focus:border-pink-400 focus:ring-2 focus:ring-pink-100 focus:outline-none"
                             />
                           </td>
                           <td className="p-2">
@@ -578,7 +578,7 @@ export default function KhataOCRModal({
                               }}
                               min="0"
                               max={uploadType === 'quiz' ? 20 : 80}
-                              className="w-24 p-2 border border-slate-300 rounded focus:border-[#cf278d] focus:outline-none"
+                              className="w-24 p-2 border border-slate-300 rounded focus:border-pink-400 focus:ring-2 focus:ring-pink-100 focus:outline-none"
                             />
                           </td>
                           <td className="p-2">
@@ -637,7 +637,7 @@ export default function KhataOCRModal({
               {/* Add Row Button */}
               <button
                 onClick={handleAddRow}
-                className="text-[#cf278d] font-medium flex items-center gap-2 hover:underline"
+                className="text-pink-600 font-medium flex items-center gap-2 hover:text-pink-700 transition-colors"
               >
                 <svg
                   className="w-5 h-5"
@@ -673,7 +673,7 @@ export default function KhataOCRModal({
                 <button
                   onClick={handleProceedToSave}
                   disabled={editedData.length === 0}
-                  className="flex-1 bg-gradient-to-r from-[#4285f4] to-[#cf278d] text-white rounded-xl p-3 font-bold disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-lg transition"
+                  className="flex-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white rounded-xl p-3 font-semibold shadow-md hover:shadow-lg hover:brightness-105 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
                 >
                   সংরক্ষণ করুন
                 </button>
@@ -752,7 +752,7 @@ export default function KhataOCRModal({
               </p>
               <button
                 onClick={handleSuccessComplete}
-                className="bg-gradient-to-r from-[#4285f4] to-[#cf278d] text-white rounded-xl px-8 py-3 font-bold hover:shadow-lg transition"
+                className="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white rounded-xl px-8 py-3 font-semibold shadow-md hover:shadow-lg hover:brightness-105 transition-all duration-200"
               >
                 সম্পন্ন
               </button>

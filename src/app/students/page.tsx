@@ -13,7 +13,7 @@ import {
   type TeacherProfile,
 } from "@/lib/auth";
 import { CLASS_LABELS, toBengaliNumber } from "@/lib/data";
-import { ShikhoHeader, Toast, useToast, useConfirm, NoticeBar } from "@/components";
+import { ShikhoHeader, Toast, useToast, useConfirm } from "@/components";
 
 export default function StudentListingPage() {
   const router = useRouter();
@@ -199,9 +199,6 @@ export default function StudentListingPage() {
         }
       />
 
-      {/* Notice Ticker Bar */}
-      <NoticeBar />
-
       <main className="max-w-4xl mx-auto px-4 py-6 space-y-4">
         {/* Summary Card */}
         <div className="bg-gradient-to-r from-[#10b981] to-[#059669] rounded-2xl p-5 text-white">
@@ -244,10 +241,10 @@ export default function StudentListingPage() {
                   setSelectedClass(classId);
                   setQuickAddMode(null);
                 }}
-                className={`px-5 py-3 rounded-xl font-semibold whitespace-nowrap transition-all ${
+                className={`px-5 py-3 rounded-xl font-semibold whitespace-nowrap transition-all duration-200 ${
                   selectedClass === classId
-                    ? "bg-[#cf278d] text-white shadow-lg"
-                    : "bg-white text-slate-700 shadow-md hover:shadow-lg"
+                    ? "bg-gradient-to-r from-rose-500 to-pink-500 text-white shadow-md"
+                    : "bg-white text-slate-700 shadow-sm hover:shadow-md"
                 }`}
               >
                 {CLASS_LABELS[classId]}
@@ -338,8 +335,8 @@ export default function StudentListingPage() {
             </div>
             <div className="divide-y divide-slate-100">
               {currentStudents.map((student) => (
-                <div key={student.id} className="flex items-center gap-4 p-4 hover:bg-slate-50">
-                  <div className="w-10 h-10 bg-[#cf278d] rounded-full flex items-center justify-center text-white font-bold flex-shrink-0">
+                <div key={student.id} className="flex items-center gap-4 p-4 hover:bg-gradient-to-r hover:from-slate-50 hover:to-transparent transition-all duration-200">
+                  <div className="w-10 h-10 bg-gradient-to-br from-rose-400 to-pink-500 rounded-full flex items-center justify-center text-white font-semibold text-sm shadow-sm flex-shrink-0">
                     {student.rollNumber}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -363,7 +360,7 @@ export default function StudentListingPage() {
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => handleEdit(student)}
-                      className="p-2 text-slate-400 hover:text-blue-500 hover:bg-blue-50 rounded-lg transition-colors"
+                      className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all duration-200 hover:shadow-sm"
                       title="সম্পাদনা করুন"
                     >
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -372,7 +369,7 @@ export default function StudentListingPage() {
                     </button>
                     <button
                       onClick={() => handleDelete(student.id, student.name)}
-                      className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                      className="p-2 text-slate-400 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-all duration-200 hover:shadow-sm"
                       title="মুছে ফেলুন"
                     >
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

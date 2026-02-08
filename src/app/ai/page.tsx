@@ -14,14 +14,15 @@ import {
   toBengaliNumber,
   trackAIToolUsage,
   type Chapter,
+  type QuizQuestion,
 } from "@/lib/data";
 import { getCachedChapters } from "@/lib/content";
 import BottomNav from "@/components/BottomNav";
-import { ShikhoHeader, NoticeBar } from "@/components";
+import { ShikhoHeader } from "@/components";
 import AIThinking from "@/components/AIThinking";
 
 // Tool types
-type AITool = "planner" | "guide";
+type AITool = "planner" | "quiz" | "guide";
 
 // Chat message types
 interface ChatMessage {
@@ -32,7 +33,10 @@ interface ChatMessage {
 
 // Format AI response text - convert markdown to HTML with LaTeX-like styling
 function formatAIResponse(text: string): ReactElement {
-  const lines = text.split('\n');
+  // Remove markdown image syntax ![alt](url) as we don't want to display images
+  const cleanedText = text.replace(/!\[[^\]]*\]\([^)]+\)/g, '');
+
+  const lines = cleanedText.split('\n');
   const elements: ReactElement[] = [];
   let key = 0;
   let inCodeBlock = false;
@@ -258,6 +262,12 @@ export default function AIToolsPage() {
   // Generated lesson plan
   const [generatedPlan, setGeneratedPlan] = useState<LessonPlan | null>(null);
 
+  // Quiz generator state
+  const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[]>([]);
+  const [isGeneratingQuiz, setIsGeneratingQuiz] = useState(false);
+  const [quizQuestionCount, setQuizQuestionCount] = useState<number>(5);
+  const [quizDifficulty, setQuizDifficulty] = useState<"easy" | "medium" | "hard">("medium");
+
   // Get topics from current chapter
   const currentChapter = chapters.find(ch => ch.id === selectedChapter);
   const topics = currentChapter?.topics || [];
@@ -392,6 +402,101 @@ export default function AIToolsPage() {
     }
   };
 
+  // Generate Quiz using API
+  const generateQuiz = async () => {
+    if (!currentTopic || !currentChapter || !user) return;
+    setIsGeneratingQuiz(true);
+    trackAIToolUsage(user.id, "quiz-generator");
+
+    try {
+      const response = await fetch("/api/generate-quiz", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          topicId: currentTopic.id,
+          topicName: currentTopic.name,
+          chapterName: currentChapter.name,
+          classId: selectedClass,
+          subjectId: selectedSubject,
+          chapterId: selectedChapter,
+          startPage: currentTopic.pdfStartPage,
+          endPage: currentTopic.pdfEndPage,
+          questionCount: quizQuestionCount,
+          difficulty: quizDifficulty,
+        }),
+      });
+      if (!response.ok) throw new Error("API request failed");
+      const data = await response.json();
+      if (data.success && data.questions) {
+        setQuizQuestions(data.questions);
+      }
+    } catch (error) {
+      console.error("Error generating quiz:", error);
+    } finally {
+      setIsGeneratingQuiz(false);
+    }
+  };
+
+  // Print Quiz for Hardcopy Distribution (without correct answers)
+  const handlePrintQuiz = () => {
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) return;
+    const subjectName = SUBJECTS.find(s => s.id === selectedSubject)?.name || "";
+
+    const html = `<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <title>কুইজ - ${currentTopic?.name || 'প্রশ্নপত্র'}</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Noto Sans Bengali', sans-serif; padding: 40px; max-width: 800px; margin: 0 auto; line-height: 1.6; }
+    .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #333; padding-bottom: 20px; }
+    .header h1 { font-size: 24px; margin-bottom: 10px; }
+    .header p { color: #666; font-size: 14px; }
+    .info-box { display: flex; gap: 20px; margin-bottom: 30px; }
+    .info-field { flex: 1; border-bottom: 1px solid #999; padding: 10px 0; }
+    .info-field label { font-weight: 600; }
+    .question { margin-bottom: 25px; page-break-inside: avoid; }
+    .question-text { font-weight: 600; margin-bottom: 12px; font-size: 16px; }
+    .options { margin-left: 20px; }
+    .option { padding: 8px 0; display: flex; gap: 10px; }
+    .option-letter { font-weight: 600; min-width: 25px; }
+    @media print { body { padding: 20px; } }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>${currentTopic?.name || 'কুইজ প্রশ্নপত্র'}</h1>
+    <p>${currentChapter?.name || ''} | ${CLASS_LABELS[selectedClass]} | ${subjectName}</p>
+  </div>
+  <div class="info-box">
+    <div class="info-field"><label>নাম:</label></div>
+    <div class="info-field"><label>রোল:</label></div>
+    <div class="info-field"><label>তারিখ:</label></div>
+  </div>
+  ${quizQuestions.map((q, idx) => `
+    <div class="question">
+      <div class="question-text">${idx + 1}. ${q.question}</div>
+      <div class="options">
+        ${q.options.map((opt, optIdx) => `
+          <div class="option">
+            <span class="option-letter">${['ক', 'খ', 'গ', 'ঘ'][optIdx]}.</span>
+            <span>${opt}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('')}
+</body>
+</html>`;
+
+    printWindow.document.write(html);
+    printWindow.document.close();
+    printWindow.onload = () => printWindow.print();
+  };
+
   const sendQuestion = async (question: string) => {
     if (!question.trim() || !user) return;
 
@@ -513,31 +618,52 @@ export default function AIToolsPage() {
         }
       />
 
-      {/* Notice Ticker Bar */}
-      <NoticeBar />
-
       <main className="max-w-4xl mx-auto px-4 py-4">
         {/* Tool Selection */}
-        <div className="grid grid-cols-2 gap-3 mb-4">
+        <div className="grid grid-cols-3 gap-2 mb-4">
           <button
             onClick={() => {
               setActiveTool("planner");
               setGeneratedPlan(null);
+              setQuizQuestions([]);
             }}
-            className={`p-4 rounded-xl text-left transition-all ${
+            className={`p-3 rounded-xl text-left transition-all ${
               activeTool === "planner"
                 ? "bg-gradient-to-br from-[#cf278d] to-[#cf278d] text-white shadow-lg"
                 : "bg-white text-slate-600 hover:bg-slate-50"
             }`}
           >
-            <div className="w-12 h-12 bg-white/10 rounded-lg flex items-center justify-center mb-2">
-              <svg className={`w-6 h-6 ${activeTool === "planner" ? "text-white" : "text-[#cf278d]"}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center mb-2">
+              <svg className={`w-5 h-5 ${activeTool === "planner" ? "text-white" : "text-[#cf278d]"}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
               </svg>
             </div>
-            <h3 className="text-base font-bold mb-1">জাদু AI প্ল্যানার</h3>
+            <h3 className="text-sm font-bold mb-0.5">পাঠ পরিকল্পনা</h3>
             <p className={`text-xs ${activeTool === "planner" ? "text-white/80" : "text-slate-500"}`}>
-              পাঠ পরিকল্পনা তৈরি করুন
+              পরিকল্পনা তৈরি
+            </p>
+          </button>
+
+          <button
+            onClick={() => {
+              setActiveTool("quiz");
+              setGeneratedPlan(null);
+              setQuizQuestions([]);
+            }}
+            className={`p-3 rounded-xl text-left transition-all ${
+              activeTool === "quiz"
+                ? "bg-gradient-to-br from-[#cf278d] to-[#cf278d] text-white shadow-lg"
+                : "bg-white text-slate-600 hover:bg-slate-50"
+            }`}
+          >
+            <div className="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center mb-2">
+              <svg className={`w-5 h-5 ${activeTool === "quiz" ? "text-white" : "text-[#cf278d]"}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+              </svg>
+            </div>
+            <h3 className="text-sm font-bold mb-0.5">কুইজ তৈরি</h3>
+            <p className={`text-xs ${activeTool === "quiz" ? "text-white/80" : "text-slate-500"}`}>
+              প্রশ্ন ও প্রিন্ট
             </p>
           </button>
 
@@ -545,21 +671,22 @@ export default function AIToolsPage() {
             onClick={() => {
               setActiveTool("guide");
               setGeneratedPlan(null);
+              setQuizQuestions([]);
             }}
-            className={`p-4 rounded-xl text-left transition-all ${
+            className={`p-3 rounded-xl text-left transition-all ${
               activeTool === "guide"
                 ? "bg-gradient-to-br from-[#cf278d] to-[#cf278d] text-white shadow-lg"
                 : "bg-white text-slate-600 hover:bg-slate-50"
             }`}
           >
-            <div className="w-12 h-12 bg-white/10 rounded-lg flex items-center justify-center mb-2">
-              <svg className={`w-6 h-6 ${activeTool === "guide" ? "text-white" : "text-[#cf278d]"}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center mb-2">
+              <svg className={`w-5 h-5 ${activeTool === "guide" ? "text-white" : "text-[#cf278d]"}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
-            <h3 className="text-base font-bold mb-1">জাদু পোর্টাল সহায়ক</h3>
+            <h3 className="text-sm font-bold mb-0.5">পোর্টাল সহায়ক</h3>
             <p className={`text-xs ${activeTool === "guide" ? "text-white/80" : "text-slate-500"}`}>
-              পোর্টাল ব্যবহার সম্পর্কে জানুন
+              সাহায্য নিন
             </p>
           </button>
         </div>
@@ -846,6 +973,221 @@ export default function AIToolsPage() {
           </div>
         )}
 
+        {/* Quiz Generator Section */}
+        {activeTool === "quiz" && (
+          <div className="space-y-4">
+            {/* Settings Card */}
+            <div className="bg-white rounded-xl p-4 shadow-md">
+              <h3 className="text-base font-bold text-slate-800 mb-3">কুইজ সেটিংস</h3>
+
+              <div className="space-y-3">
+                <div>
+                  <label className="text-xs text-slate-500 mb-1 block font-semibold">ক্লাস</label>
+                  <select
+                    value={selectedClass}
+                    onChange={(e) => {
+                      setSelectedClass(e.target.value);
+                      setSelectedChapter("");
+                      setSelectedTopic("");
+                      setQuizQuestions([]);
+                    }}
+                    className="w-full p-2.5 border border-slate-200 rounded-lg focus:border-[#cf278d] outline-none text-sm"
+                  >
+                    {profile?.classes.map(c => (
+                      <option key={c} value={c}>{CLASS_LABELS[c]}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs text-slate-500 mb-1 block font-semibold">বিষয়</label>
+                  <select
+                    value={selectedSubject}
+                    onChange={(e) => {
+                      setSelectedSubject(e.target.value);
+                      setSelectedChapter("");
+                      setSelectedTopic("");
+                      setQuizQuestions([]);
+                    }}
+                    className="w-full p-2.5 border border-slate-200 rounded-lg focus:border-[#cf278d] outline-none text-sm"
+                  >
+                    {profile?.subjects.map(s => {
+                      const subject = SUBJECTS.find(sub => sub.id === s);
+                      return (
+                        <option key={s} value={s}>{subject?.name || s}</option>
+                      );
+                    })}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs text-slate-500 mb-1 block font-semibold">অধ্যায়</label>
+                  <select
+                    value={selectedChapter}
+                    onChange={(e) => {
+                      setSelectedChapter(e.target.value);
+                      setSelectedTopic("");
+                      setQuizQuestions([]);
+                    }}
+                    className="w-full p-2.5 border border-slate-200 rounded-lg focus:border-[#cf278d] outline-none text-sm disabled:bg-slate-100 disabled:cursor-not-allowed"
+                    disabled={loadingChapters || chapters.length === 0}
+                  >
+                    {loadingChapters ? (
+                      <option value="">লোড হচ্ছে...</option>
+                    ) : (
+                      <>
+                        <option value="">নির্বাচন করুন</option>
+                        {chapters.map(ch => (
+                          <option key={ch.id} value={ch.id}>{ch.name}</option>
+                        ))}
+                      </>
+                    )}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs text-slate-500 mb-1 block font-semibold">টপিক</label>
+                  <select
+                    value={selectedTopic}
+                    onChange={(e) => {
+                      setSelectedTopic(e.target.value);
+                      setQuizQuestions([]);
+                    }}
+                    className="w-full p-2.5 border border-slate-200 rounded-lg focus:border-[#cf278d] outline-none text-sm disabled:bg-slate-100 disabled:cursor-not-allowed"
+                    disabled={loadingChapters || topics.length === 0}
+                  >
+                    <option value="">নির্বাচন করুন</option>
+                    {topics.map(t => (
+                      <option key={t.id} value={t.id}>{t.name}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs text-slate-500 mb-1 block font-semibold">প্রশ্ন সংখ্যা</label>
+                  <div className="grid grid-cols-4 gap-2">
+                    {[3, 5, 7, 10].map(count => (
+                      <button
+                        key={count}
+                        onClick={() => setQuizQuestionCount(count)}
+                        className={`py-2 rounded-lg text-sm font-semibold transition-all ${
+                          quizQuestionCount === count
+                            ? "bg-[#cf278d] text-white"
+                            : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                        }`}
+                      >
+                        {toBengaliNumber(count)}টি
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-xs text-slate-500 mb-1 block font-semibold">কঠিনতা</label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[
+                      { value: "easy", label: "সহজ" },
+                      { value: "medium", label: "মাঝারি" },
+                      { value: "hard", label: "কঠিন" },
+                    ].map(diff => (
+                      <button
+                        key={diff.value}
+                        onClick={() => setQuizDifficulty(diff.value as "easy" | "medium" | "hard")}
+                        className={`py-2 rounded-lg text-sm font-semibold transition-all ${
+                          quizDifficulty === diff.value
+                            ? "bg-[#cf278d] text-white"
+                            : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                        }`}
+                      >
+                        {diff.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <button
+                onClick={generateQuiz}
+                disabled={isGeneratingQuiz || !currentTopic}
+                className="w-full mt-4 gradient-blue-pink text-white py-3 rounded-lg font-bold text-sm shadow-md hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              >
+                {isGeneratingQuiz ? (
+                  <>
+                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                    কুইজ তৈরি হচ্ছে...
+                  </>
+                ) : (
+                  <>
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                    </svg>
+                    কুইজ তৈরি করুন
+                  </>
+                )}
+              </button>
+            </div>
+
+            {/* AI Thinking Animation */}
+            {isGeneratingQuiz && (
+              <AIThinking message="কুইজ প্রশ্ন তৈরি করা হচ্ছে..." />
+            )}
+
+            {/* Generated Quiz Display */}
+            {quizQuestions.length > 0 && !isGeneratingQuiz && (
+              <div className="bg-white rounded-xl p-4 shadow-md">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-base font-bold text-slate-800">
+                    {toBengaliNumber(quizQuestions.length)}টি প্রশ্ন তৈরি হয়েছে
+                  </h3>
+                </div>
+
+                {/* Questions List - NO correct answer highlighting */}
+                <div className="space-y-4 max-h-96 overflow-y-auto mb-4">
+                  {quizQuestions.map((q, idx) => (
+                    <div key={q.id} className="border border-slate-200 rounded-lg p-3">
+                      <p className="text-sm font-medium text-slate-800 mb-2">
+                        <span className="text-[#cf278d] font-bold">{toBengaliNumber(idx + 1)}.</span> {q.question}
+                      </p>
+                      <div className="space-y-1.5 ml-4">
+                        {q.options.map((opt, optIdx) => (
+                          <div
+                            key={optIdx}
+                            className="text-xs px-2.5 py-1.5 rounded-md bg-slate-50 text-slate-700 border border-slate-200"
+                          >
+                            {['ক', 'খ', 'গ', 'ঘ'][optIdx]}. {opt}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Action Buttons */}
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    onClick={() => setQuizQuestions([])}
+                    className="bg-white border-2 border-slate-300 text-slate-700 py-3 rounded-xl font-semibold hover:bg-slate-50 transition-all flex items-center justify-center gap-2"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    নতুন কুইজ
+                  </button>
+                  <button
+                    onClick={handlePrintQuiz}
+                    className="bg-gradient-to-r from-blue-600 to-blue-700 text-white py-3 rounded-xl font-semibold hover:from-blue-700 hover:to-blue-800 transition-all flex items-center justify-center gap-2 shadow-lg"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                    </svg>
+                    প্রিন্ট করুন
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Portal Guide Section */}
         {activeTool === "guide" && (
           <div className="space-y-4">
@@ -859,7 +1201,7 @@ export default function AIToolsPage() {
                     </svg>
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-blue-900 mb-1">জাদু পোর্টাল সহায়ক</h3>
+                    <h3 className="text-sm font-bold text-blue-900 mb-1">AI পোর্টাল সহায়ক</h3>
                     <p className="text-xs text-blue-800">
                       আপনার প্রশ্নের উত্তর দেওয়ার জন্য প্রস্তুত
                     </p>
