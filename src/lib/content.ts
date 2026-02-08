@@ -6,6 +6,7 @@
 import { supabase } from './supabase';
 import { logger } from './logger';
 import type { Chapter, Topic, TrainingCourse, TrainingChapter, TrainingTopic } from './data';
+import { CHAPTERS_DATA } from './data';
 
 // Cache for frequently accessed data
 const chaptersCache = new Map<string, { data: Chapter[]; timestamp: number }>();
@@ -105,6 +106,8 @@ export async function getChaptersForClassAndSubject(
 
 /**
  * Fetch chapters with caching
+ * Fetches from Supabase (for correct chapter IDs/image paths)
+ * Then merges video URLs from local CHAPTERS_DATA
  */
 export async function getCachedChapters(
   classId: string,
@@ -119,13 +122,33 @@ export async function getCachedChapters(
     return cached.data;
   }
 
-  // Fetch fresh data
-  const data = await getChaptersForClassAndSubject(classId, subjectId);
+  // Fetch from Supabase (has correct chapter IDs for image paths)
+  const supabaseData = await getChaptersForClassAndSubject(classId, subjectId);
+
+  // Get local data with video URLs
+  const localData = CHAPTERS_DATA[classId]?.[subjectId] || [];
+
+  // Merge: Use Supabase structure but inject video URLs from local data
+  const mergedData = supabaseData.map((chapter, chapterIndex) => ({
+    ...chapter,
+    topics: chapter.topics.map((topic, topicIndex) => {
+      // Find matching local topic by index (same order) or by name
+      const localChapter = localData[chapterIndex];
+      const localTopic = localChapter?.topics?.[topicIndex] ||
+                         localChapter?.topics?.find(t => t.name === topic.name);
+
+      return {
+        ...topic,
+        // Inject video from local data if exists
+        video: localTopic?.video || topic.video,
+      };
+    }),
+  }));
 
   // Update cache
-  chaptersCache.set(key, { data, timestamp: Date.now() });
+  chaptersCache.set(key, { data: mergedData, timestamp: Date.now() });
 
-  return data;
+  return mergedData;
 }
 
 /**

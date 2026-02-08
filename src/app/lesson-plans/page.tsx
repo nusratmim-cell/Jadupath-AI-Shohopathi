@@ -226,49 +226,96 @@ export default function LessonPlansPage() {
     setEditingPlan(null);
   };
 
-  // Generate with AI
+  // Generate with AI - calls real API endpoint
   const generateWithAI = async () => {
-    if (!currentTopic || !currentChapter) return;
-    
+    if (!currentTopic || !currentChapter || !user) return;
+
     setIsGenerating(true);
-    
-    // Simulate AI generation
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
-    setFormObjectives([
-      `${currentTopic.name} এর মূল ধারণা বুঝতে পারবে`,
-      `সংশ্লিষ্ট সমস্যা সমাধান করতে পারবে`,
-      `বাস্তব জীবনে প্রয়োগ করতে পারবে`
-    ]);
-    
-    setFormMaterials([
-      "NCTB পাঠ্যবই",
-      "হোয়াইটবোর্ড ও মার্কার",
-      "চার্ট পেপার",
-      "ডিজিটাল কনটেন্ট"
-    ]);
-    
-    setFormWarmUp({
-      activity: `আগের পাঠের পুনরালোচনা এবং ${currentTopic.name} সম্পর্কে শিক্ষার্থীদের পূর্ব ধারণা জানা`,
-      duration: "৫ মিনিট"
-    });
-    
-    setFormMainSteps([
-      `${currentTopic.name} এর ভূমিকা ও গুরুত্ব ব্যাখ্যা`,
-      "চিত্র ও উদাহরণ সহ মূল ধারণা উপস্থাপন",
-      "ভিডিও/অ্যানিমেশন দেখানো",
-      "শিক্ষার্থীদের সাথে আলোচনা ও প্রশ্নোত্তর",
-      "বোর্ডে সমস্যা সমাধান প্রদর্শন"
-    ]);
-    
-    setFormPractice({
-      activity: "জোড়ায় কাজ করে সমস্যা সমাধান অনুশীলন",
-      duration: "৫ মিনিট"
-    });
-    
-    setFormHomework(`${currentChapter.name} অধ্যায়ের অনুশীলনী থেকে ৫টি সমস্যা সমাধান`);
-    
-    setIsGenerating(false);
+
+    const subjectName = SUBJECTS.find(s => s.id === formSubject)?.name || "";
+
+    try {
+      const response = await fetch("/api/generate-lesson-plan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          className: CLASS_LABELS[formClass],
+          subjectName: subjectName,
+          chapterName: currentChapter.name,
+          topicName: currentTopic.name,
+          duration: formDuration,
+          // Pass textbook context for authentic content generation
+          classId: formClass,
+          subjectId: formSubject,
+          chapterId: formChapter,
+          startPage: currentTopic.pdfStartPage,
+          endPage: currentTopic.pdfEndPage,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to generate lesson plan");
+      }
+
+      const data = await response.json();
+
+      if (data.success && data.plan) {
+        // Map API response to form fields
+        setFormObjectives(data.plan.objectives || [
+          `${currentTopic.name} এর মূল ধারণা বুঝতে পারবে`,
+          `সংশ্লিষ্ট সমস্যা সমাধান করতে পারবে`,
+          `বাস্তব জীবনে প্রয়োগ করতে পারবে`
+        ]);
+        setFormMaterials(data.plan.materials || [
+          "NCTB পাঠ্যবই",
+          "হোয়াইটবোর্ড ও মার্কার"
+        ]);
+        setFormWarmUp(data.plan.activities?.warmUp || {
+          activity: `আগের পাঠের পুনরালোচনা`,
+          duration: "৫ মিনিট"
+        });
+        setFormMainSteps(data.plan.activities?.mainLesson?.steps || [
+          `${currentTopic.name} এর ভূমিকা ও গুরুত্ব ব্যাখ্যা`,
+          "চিত্র ও উদাহরণ সহ মূল ধারণা উপস্থাপন"
+        ]);
+        setFormPractice(data.plan.activities?.practice || {
+          activity: "জোড়ায় কাজ করে অনুশীলন",
+          duration: "৫ মিনিট"
+        });
+        setFormHomework(data.plan.homework || `${currentChapter.name} অধ্যায়ের অনুশীলনী থেকে সমস্যা সমাধান`);
+      } else {
+        throw new Error("Invalid response format");
+      }
+    } catch (error) {
+      console.error("Error generating lesson plan:", error);
+      // Fallback to default content if API fails
+      setFormObjectives([
+        `${currentTopic.name} এর মূল ধারণা বুঝতে পারবে`,
+        `সংশ্লিষ্ট সমস্যা সমাধান করতে পারবে`,
+        `বাস্তব জীবনে প্রয়োগ করতে পারবে`
+      ]);
+      setFormMaterials([
+        "NCTB পাঠ্যবই",
+        "হোয়াইটবোর্ড ও মার্কার",
+        "চার্ট পেপার"
+      ]);
+      setFormWarmUp({
+        activity: `আগের পাঠের পুনরালোচনা এবং ${currentTopic.name} সম্পর্কে পূর্ব ধারণা জানা`,
+        duration: "৫ মিনিট"
+      });
+      setFormMainSteps([
+        `${currentTopic.name} এর ভূমিকা ব্যাখ্যা`,
+        "চিত্র ও উদাহরণ সহ মূল ধারণা উপস্থাপন",
+        "শিক্ষার্থীদের সাথে আলোচনা ও প্রশ্নোত্তর"
+      ]);
+      setFormPractice({
+        activity: "জোড়ায় কাজ করে সমস্যা সমাধান অনুশীলন",
+        duration: "৫ মিনিট"
+      });
+      setFormHomework(`${currentChapter.name} অধ্যায়ের অনুশীলনী থেকে ৫টি সমস্যা সমাধান`);
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   // Save plan

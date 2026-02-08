@@ -29,6 +29,7 @@ import {
 } from "@/lib/data";
 import { ShikhoHeader, Toast, useToast, NoticeBar } from "@/components";
 import KhataOCRModal from "@/components/KhataOCRModal";
+import { generateReportCardPDF } from "@/lib/pdfGenerator";
 
 type ViewMode = "overview" | "attendance" | "results" | "reportCard";
 type SelectedTerm = 1 | 2 | 3;
@@ -64,6 +65,7 @@ export default function ReportsPage() {
 
   // Khata OCR Modal
   const [showKhataOCRModal, setShowKhataOCRModal] = useState(false);
+  const [uploadType, setUploadType] = useState<'written' | 'quiz'>('written');
 
   useEffect(() => {
     const currentUser = getCurrentUser();
@@ -549,17 +551,52 @@ export default function ReportsPage() {
               </select>
             </div>
 
-            {/* OCR Upload Button */}
-            <button
-              onClick={() => setShowKhataOCRModal(true)}
-              className="w-full bg-gradient-to-r from-[#4285f4] to-[#cf278d] text-white rounded-xl p-4 shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-3"
-            >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
-              <span className="font-bold">খাতা থেকে নম্বর আপলোড করুন</span>
-            </button>
+            {/* Two Upload Sections */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Written Marks Upload */}
+              <button
+                onClick={() => {
+                  setUploadType('written');
+                  setShowKhataOCRModal(true);
+                }}
+                className="bg-white border-2 border-purple-200 rounded-xl p-4 shadow-sm hover:shadow-md hover:border-purple-400 transition-all text-left group"
+              >
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center group-hover:bg-purple-200 transition-colors">
+                    <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="font-bold text-slate-800">লিখিত নম্বর আপলোড</p>
+                    <p className="text-xs text-slate-500">৮০ এর মধ্যে</p>
+                  </div>
+                </div>
+                <p className="text-sm text-slate-600">খাতা থেকে নম্বর উত্তোলন করুন</p>
+              </button>
+
+              {/* Quiz Marks Upload */}
+              <button
+                onClick={() => {
+                  setUploadType('quiz');
+                  setShowKhataOCRModal(true);
+                }}
+                className="bg-white border-2 border-blue-200 rounded-xl p-4 shadow-sm hover:shadow-md hover:border-blue-400 transition-all text-left group"
+              >
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center group-hover:bg-blue-200 transition-colors">
+                    <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="font-bold text-slate-800">কুইজ নম্বর আপলোড</p>
+                    <p className="text-xs text-slate-500">২০ এর মধ্যে</p>
+                  </div>
+                </div>
+                <p className="text-sm text-slate-600">কুইজ খাতা থেকে নম্বর উত্তোলন করুন</p>
+              </button>
+            </div>
 
             {/* Results Table */}
             <div className="bg-white rounded-2xl shadow-md overflow-hidden">
@@ -656,7 +693,7 @@ export default function ReportsPage() {
                     </svg>
                   </div>
                 </div>
-                <h2 className="text-2xl font-bold text-center print:text-black">শিখো একাডেমি</h2>
+                <h2 className="text-2xl font-bold text-center print:text-black">জাদুপথ একাডেমি</h2>
                 <p className="text-center text-white/90 text-lg mt-1 print:text-gray-700">প্রগতি প্রতিবেদন</p>
                 <p className="text-center text-white/70 mt-2 print:text-gray-500">{getTermName(reportCard.term)} - {reportCard.year}</p>
               </div>
@@ -879,7 +916,7 @@ export default function ReportsPage() {
                 </div>
                 <div className="mt-6 flex justify-between items-center text-sm text-slate-500">
                   <p>তৈরির তারিখ: {reportCard.generatedAt ? new Date(reportCard.generatedAt).toLocaleDateString('bn-BD') : new Date().toLocaleDateString('bn-BD')}</p>
-                  <p>শিখো একাডেমি © {new Date().getFullYear()}</p>
+                  <p>জাদুপথ একাডেমি © {new Date().getFullYear()}</p>
                 </div>
               </div>
             </div>
@@ -897,7 +934,34 @@ export default function ReportsPage() {
               </button>
               <button
                 onClick={() => {
-                  info("PDF ডাউনলোড হচ্ছে...");
+                  if (reportCard) {
+                    info("PDF ডাউনলোড হচ্ছে...");
+                    try {
+                      generateReportCardPDF({
+                        studentName: reportCard.studentName,
+                        studentRoll: reportCard.studentRoll || "N/A",
+                        classId: CLASS_LABELS[reportCard.classId] || reportCard.classId,
+                        term: reportCard.term,
+                        year: reportCard.year,
+                        subjects: reportCard.subjects.map(s => ({
+                          subjectName: s.subjectName,
+                          quizMarks: s.quizMarks,
+                          writtenMarks: s.writtenMarks || 0,
+                          totalMarks: s.totalMarks || s.quizMarks,
+                          grade: s.grade,
+                        })),
+                        totalMarks: reportCard.totalMarks || 0,
+                        overallGrade: reportCard.overallGrade,
+                        attendance: typeof reportCard.attendance === 'object'
+                          ? reportCard.attendance
+                          : { totalDays: 100, presentDays: Math.round(reportCard.attendance), percentage: reportCard.attendance },
+                        schoolName: "জাদুপথ একাডেমি",
+                      });
+                    } catch (err) {
+                      console.error("PDF generation error:", err);
+                      error("PDF তৈরি করতে সমস্যা হয়েছে");
+                    }
+                  }
                 }}
                 className="gradient-blue-pink text-white py-4 rounded-xl font-medium shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
               >
@@ -1030,12 +1094,13 @@ export default function ReportsPage() {
           term={selectedTerm}
           year={selectedYear}
           existingStudents={students}
+          uploadType={uploadType}
           onSuccess={() => {
             setShowKhataOCRModal(false);
             // Refresh marks data after successful upload
             const classMarks = getClassMarks(selectedClass, selectedSubject, selectedTerm, selectedYear);
             setMarks(classMarks);
-            info(`নম্বর সফলভাবে সংরক্ষিত হয়েছে`);
+            info(uploadType === 'written' ? `লিখিত নম্বর সংরক্ষিত হয়েছে` : `কুইজ নম্বর সংরক্ষিত হয়েছে`);
           }}
         />
       )}

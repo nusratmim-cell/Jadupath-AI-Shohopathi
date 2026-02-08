@@ -25,6 +25,7 @@ interface KhataOCRModalProps {
     rollNumber: string;
   }>;
   onSuccess: () => void;
+  uploadType?: 'written' | 'quiz';
 }
 
 type Step = "upload" | "processing" | "preview" | "confirm" | "success";
@@ -38,6 +39,7 @@ export default function KhataOCRModal({
   year,
   existingStudents,
   onSuccess,
+  uploadType = 'written',
 }: KhataOCRModalProps) {
   const [step, setStep] = useState<Step>("upload");
   const [selectedImages, setSelectedImages] = useState<string[]>([]);
@@ -199,12 +201,15 @@ export default function KhataOCRModal({
       return;
     }
 
-    // Check for existing marks
+    // Check for existing marks for THIS specific subject only
     const validStudentIds = editedData
       .filter((d) => d.studentId)
       .map((d) => d.studentId!);
 
-    const existingMarks = getClassMarks(classId, subjectId, term, year);
+    // Get marks and explicitly filter by subject to avoid cross-subject conflicts
+    const existingMarks = getClassMarks(classId, subjectId, term, year)
+      .filter((m) => m.subjectId === subjectId);  // Ensure only same subject
+
     const conflicts = existingMarks.filter((m) =>
       validStudentIds.includes(m.studentId)
     );
@@ -249,6 +254,10 @@ export default function KhataOCRModal({
       // Save marks
       if (studentId) {
         try {
+          // Get existing marks to preserve the other field
+          const existingMarks = getClassMarks(classId, subjectId, term, year);
+          const existingMark = existingMarks.find(m => m.studentId === studentId);
+
           saveStudentMarks({
             studentId,
             classId,
@@ -256,10 +265,16 @@ export default function KhataOCRModal({
             teacherId: user.id,
             term,
             year,
-            quizMarks: 0,
-            quizCount: 0,
-            classEngagement: 0,
-            totalMarks: mark.totalMarks,
+            // Quiz marks: convert from 0-20 to 0-1 scale (stored as quizMarks)
+            quizMarks: uploadType === 'quiz'
+              ? mark.totalMarks / 20  // Convert 0-20 to 0-1 scale
+              : existingMark?.quizMarks || 0,
+            quizCount: uploadType === 'quiz' ? 1 : existingMark?.quizCount || 0,
+            classEngagement: existingMark?.classEngagement || 0,
+            // Written marks: direct 0-80 value
+            writtenMarks: uploadType === 'written'
+              ? mark.totalMarks
+              : existingMark?.writtenMarks || 0,
             lastUpdated: new Date().toISOString(),
           });
           count++;
@@ -301,7 +316,11 @@ export default function KhataOCRModal({
         {/* Header */}
         <div className="sticky top-0 bg-gradient-to-r from-[#4285f4] to-[#cf278d] text-white p-6 rounded-t-2xl">
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold">খাতা থেকে নম্বর আপলোড</h2>
+            <h2 className="text-2xl font-bold">
+              {uploadType === 'written'
+                ? 'লিখিত নম্বর আপলোড (৮০ এর মধ্যে)'
+                : 'কুইজ নম্বর আপলোড (২০ এর মধ্যে)'}
+            </h2>
             <button
               onClick={handleCloseModal}
               className="text-white hover:bg-white/20 rounded-full p-2 transition"
@@ -333,8 +352,9 @@ export default function KhataOCRModal({
                   খাতার ছবি আপলোড করুন
                 </h3>
                 <p className="text-sm text-slate-600 mb-4">
-                  সর্বোচ্চ ৫টি ছবি আপলোড করতে পারবেন। ছবিতে রোল নম্বর, নাম এবং মোট
-                  নম্বর স্পষ্টভাবে দেখা যাওয়া উচিত।
+                  {uploadType === 'written'
+                    ? 'লিখিত পরীক্ষার খাতার ছবি আপলোড করুন। ছবিতে রোল নম্বর ও মোট নম্বর (৮০ এর মধ্যে) দেখা যাওয়া উচিত।'
+                    : 'কুইজ পরীক্ষার খাতার ছবি আপলোড করুন। ছবিতে রোল নম্বর ও মোট নম্বর (২০ এর মধ্যে) দেখা যাওয়া উচিত।'}
                 </p>
               </div>
 
@@ -509,7 +529,7 @@ export default function KhataOCRModal({
                           নাম
                         </th>
                         <th className="p-3 text-left text-sm font-medium text-slate-600">
-                          মোট নম্বর
+                          নম্বর ({uploadType === 'quiz' ? '২০' : '৮০'} এর মধ্যে)
                         </th>
                         <th className="p-3 text-left text-sm font-medium text-slate-600">
                           স্ট্যাটাস
@@ -551,15 +571,13 @@ export default function KhataOCRModal({
                             <input
                               type="number"
                               value={row.totalMarks}
-                              onChange={(e) =>
-                                handleEditRow(
-                                  idx,
-                                  "totalMarks",
-                                  parseFloat(e.target.value) || 0
-                                )
-                              }
+                              onChange={(e) => {
+                                const maxMarks = uploadType === 'quiz' ? 20 : 80;
+                                const value = Math.min(parseFloat(e.target.value) || 0, maxMarks);
+                                handleEditRow(idx, "totalMarks", value);
+                              }}
                               min="0"
-                              max="100"
+                              max={uploadType === 'quiz' ? 20 : 80}
                               className="w-24 p-2 border border-slate-300 rounded focus:border-[#cf278d] focus:outline-none"
                             />
                           </td>
@@ -730,7 +748,7 @@ export default function KhataOCRModal({
               </div>
               <h3 className="text-2xl font-bold text-slate-800">সফল!</h3>
               <p className="text-lg text-slate-600 text-center">
-                {toBengaliNumber(savedCount)} জন শিক্ষার্থীর নম্বর সংরক্ষিত হয়েছে
+                {toBengaliNumber(savedCount)} জন শিক্ষার্থীর {uploadType === 'written' ? 'লিখিত' : 'কুইজ'} নম্বর সংরক্ষিত হয়েছে
               </p>
               <button
                 onClick={handleSuccessComplete}

@@ -324,13 +324,28 @@ export const saveTeacherProfile = (profile: TeacherProfile): void => {
   const profiles = getProfiles();
   const existingIndex = profiles.findIndex((p) => p.userId === profile.userId);
 
-  if (existingIndex !== -1) {
-    profiles[existingIndex] = profile;
-  } else {
-    profiles.push(profile);
+  // Create a copy without large base64 images to prevent quota errors
+  const profileToSave = { ...profile };
+  if (profileToSave.profilePicture?.startsWith('data:')) {
+    // Don't save base64 images to localStorage - they're too large
+    // Only save if it's a URL (from Supabase or external)
+    profileToSave.profilePicture = undefined;
   }
 
-  localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles));
+  if (existingIndex !== -1) {
+    profiles[existingIndex] = profileToSave;
+  } else {
+    profiles.push(profileToSave);
+  }
+
+  try {
+    localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles));
+  } catch (error) {
+    // If quota exceeded, clear old data and try again
+    logger.warn('localStorage quota exceeded, clearing old profiles');
+    localStorage.removeItem(PROFILES_KEY);
+    localStorage.setItem(PROFILES_KEY, JSON.stringify([profileToSave]));
+  }
 };
 
 // Get all profiles

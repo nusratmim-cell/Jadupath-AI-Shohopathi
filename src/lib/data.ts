@@ -265,7 +265,423 @@ export const NCTB_PDF_URLS: { [classId: string]: { [subjectId: string]: string }
 // NOTE: Add your textbook content (subjects, chapters, topics) here later
 
 export const CHAPTERS_DATA: { [classId: string]: { [subjectId: string]: Chapter[] } } = {
-  "4": {},
+  "4": {
+    "bangla": [
+      {
+        id: "ch-01",
+        name: "রূপময় বাংলাদেশ",
+        topics: [
+          {
+            id: "t-01-01",
+            name: "রূপময় বাংলাদেশ",
+            pdfStartPage: 1,
+            pdfEndPage: 6,
+            video: {
+              title: "রূপময় বাংলাদেশ",
+              url: "http://digitalcontent.ictd.gov.bd/tmp/primary%20education/class%20four/amar%20bangla%20boi/Pat%201.mp4",
+              duration: "10:00"
+            }
+          }
+        ]
+      },
+      {
+        id: "ch-02",
+        name: "কেমন বড়াই",
+        topics: [
+          {
+            id: "t-02-01",
+            name: "কেমন বড়াই",
+            pdfStartPage: 7,
+            pdfEndPage: 10,
+            video: {
+              title: "কেমন বড়াই",
+              url: "http://digitalcontent.ictd.gov.bd/tmp/primary%20education/class%20four/amar%20bangla%20boi/Pat%202.mp4",
+              duration: "8:00"
+            }
+          }
+        ]
+      },
+      {
+        id: "ch-03",
+        name: "শুভেচ্ছা জানাই",
+        topics: [
+          {
+            id: "t-03-01",
+            name: "শুভেচ্ছা জানাই",
+            pdfStartPage: 11,
+            pdfEndPage: 15,
+            video: {
+              title: "শুভেচ্ছা জানাই",
+              url: "http://digitalcontent.ictd.gov.bd/tmp/primary%20education/class%20four/amar%20bangla%20boi/Pat%203.mp4",
+              duration: "9:00"
+            }
+          }
+        ]
+      },
+      {
+        id: "ch-04",
+        name: "ভাষার খেলা",
+        topics: [
+          {
+            id: "t-04-01",
+            name: "ভাষার খেলা",
+            pdfStartPage: 16,
+            pdfEndPage: 21,
+            video: {
+              title: "ভাষার খেলা",
+              url: "http://digitalcontent.ictd.gov.bd/tmp/primary%20education/class%20four/amar%20bangla%20boi/Pat%204.mp4",
+              duration: "10:00"
+            }
+          }
+        ]
+      },
+      {
+        id: "ch-05",
+        name: "জন্মেছি এই দেশে",
+        topics: [
+          {
+            id: "t-05-01",
+            name: "জন্মেছি এই দেশে",
+            pdfStartPage: 22,
+            pdfEndPage: 26,
+            video: {
+              title: "জন্মেছি এই দেশে",
+              url: "http://digitalcontent.ictd.gov.bd/tmp/primary%20education/class%20four/amar%20bangla%20boi/Pat%205.mp4",
+              duration: "9:00"
+            }
+          }
+        ]
+      },
+      {
+        id: "ch-06",
+        name: "দোয়েল পাখি",
+        topics: [
+          {
+            id: "t-06-01",
+            name: "দোয়েল পাখি",
+            pdfStartPage: 27,
+            pdfEndPage: 33,
+            video: {
+              title: "দোয়েল পাখি",
+              url: "http://digitalcontent.ictd.gov.bd/tmp/primary%20education/class%20four/amar%20bangla%20boi/Pat%206.mp4",
+              duration: "11:00"
+            }
+          }
+        ]
+      },
+      {
+        id: "ch-07",
+        name: "একুশের কবিতা",
+        topics: [
+          {
+            id: "t-07-01",
+            name: "একুশের কবিতা",
+            pdfStartPage: 34,
+            pdfEndPage: 37,
+            video: {
+              title: "একুশের কবিতা",
+              url: "http://digitalcontent.ictd.gov.bd/tmp/primary%20education/class%20four/amar%20bangla%20boi/Pat%207.mp4",
+              duration: "8:00"
+            }
+          }
+        ]
+      },
+      {
+        id: "ch-08",
+        name: "চিল ও বিড়াল",
+        topics: [
+          {
+            id: "t-08-01",
+            name: "চিল ও বিড়াল",
+            pdfStartPage: 38,
+            pdfEndPage: 43,
+            video: {
+              title: "চিল ও বিড়াল",
+              url: "http://digitalcontent.ictd.gov.bd/tmp/primary%20education/class%20four/amar%20bangla%20boi/Pat%208.mp4",
+              duration: "10:00"
+            }
+          }
+        ]
+      },
+      {
+        id: "ch-09",
+        name: "বৃষ্টির ছড়া",
+        topics: [
+          {
+            id: "t-09-01",
+            name: "বৃষ্টির ছড়া",
+            pdfStartPage: 44,
+            pdfEndPage: 47,
+            video: {
+              title: "বৃষ্টির ছড়া",
+              url: "http://digitalcontent.ictd.gov.bd/tmp/primary%20education/class%20four/amar%20bangla%20boi/Pat%209.mp4",
+              duration: "7:00"
+            }
+          }
+        ]
+      },
+      {
+        id: "ch-10",
+        name: "ময়নামতি",
+        topics: [
+          {
+            id: "t-10-01",
+            name: "ময়নামতি",
+            pdfStartPage: 48,
+            pdfEndPage: 55,
+            video: {
+              title: "ময়নামতি",
+              url: "http://digitalcontent.ictd.gov.bd/tmp/primary%20education/class%20four/amar%20bangla%20boi/Pat%2010.mp4",
+              duration: "12:00"
+            }
+          }
+        ]
+      },
+      {
+        id: "ch-11",
+        name: "বাঘখেকো শিয়ালের ছানা",
+        topics: [
+          {
+            id: "t-11-01",
+            name: "বাঘখেকো শিয়ালের ছানা",
+            pdfStartPage: 56,
+            pdfEndPage: 62,
+            video: {
+              title: "বাঘখেকো শিয়ালের ছানা",
+              url: "http://digitalcontent.ictd.gov.bd/tmp/primary%20education/class%20four/amar%20bangla%20boi/Pat%2011.mp4",
+              duration: "11:00"
+            }
+          }
+        ]
+      },
+      {
+        id: "ch-12",
+        name: "কাজলা দিদি",
+        topics: [
+          {
+            id: "t-12-01",
+            name: "কাজলা দিদি",
+            pdfStartPage: 63,
+            pdfEndPage: 67,
+            video: {
+              title: "কাজলা দিদি",
+              url: "http://digitalcontent.ictd.gov.bd/tmp/primary%20education/class%20four/amar%20bangla%20boi/Pat%2012.mp4",
+              duration: "9:00"
+            }
+          }
+        ]
+      },
+      {
+        id: "ch-13",
+        name: "দানবীর মুহসিন",
+        topics: [
+          {
+            id: "t-13-01",
+            name: "দানবীর মুহসিন",
+            pdfStartPage: 68,
+            pdfEndPage: 72,
+            video: {
+              title: "দানবীর মুহসিন",
+              url: "http://digitalcontent.ictd.gov.bd/tmp/primary%20education/class%20four/amar%20bangla%20boi/Pat%2013.mp4",
+              duration: "9:00"
+            }
+          }
+        ]
+      },
+      {
+        id: "ch-14",
+        name: "অমল ও দইওয়ালা",
+        topics: [
+          {
+            id: "t-14-01",
+            name: "অমল ও দইওয়ালা",
+            pdfStartPage: 73,
+            pdfEndPage: 78,
+            video: {
+              title: "অমল ও দইওয়ালা",
+              url: "http://digitalcontent.ictd.gov.bd/tmp/primary%20education/class%20four/amar%20bangla%20boi/Pat%2014.mp4",
+              duration: "10:00"
+            }
+          }
+        ]
+      },
+      {
+        id: "ch-15",
+        name: "প্রিয় স্বাধীনতা",
+        topics: [
+          {
+            id: "t-15-01",
+            name: "প্রিয় স্বাধীনতা",
+            pdfStartPage: 79,
+            pdfEndPage: 82,
+            video: {
+              title: "প্রিয় স্বাধীনতা",
+              url: "http://digitalcontent.ictd.gov.bd/tmp/primary%20education/class%20four/amar%20bangla%20boi/Pat%2015.mp4",
+              duration: "7:00"
+            }
+          }
+        ]
+      },
+      {
+        id: "ch-16",
+        name: "সোনার থালা",
+        topics: [
+          {
+            id: "t-16-01",
+            name: "সোনার থালা",
+            pdfStartPage: 83,
+            pdfEndPage: 88,
+            video: {
+              title: "সোনার থালা",
+              url: "http://digitalcontent.ictd.gov.bd/tmp/primary%20education/class%20four/amar%20bangla%20boi/Pat%2016.mp4",
+              duration: "10:00"
+            }
+          }
+        ]
+      },
+      {
+        id: "ch-17",
+        name: "লিচু-চোর",
+        topics: [
+          {
+            id: "t-17-01",
+            name: "লিচু-চোর",
+            pdfStartPage: 89,
+            pdfEndPage: 93,
+            video: {
+              title: "লিচু-চোর",
+              url: "http://digitalcontent.ictd.gov.bd/tmp/primary%20education/class%20four/amar%20bangla%20boi/Pat%2017.mp4",
+              duration: "9:00"
+            }
+          }
+        ]
+      },
+      {
+        id: "ch-18",
+        name: "মহীয়সী নারী",
+        topics: [
+          {
+            id: "t-18-01",
+            name: "মহীয়সী নারী",
+            pdfStartPage: 94,
+            pdfEndPage: 98,
+            video: {
+              title: "মহীয়সী নারী",
+              url: "http://digitalcontent.ictd.gov.bd/tmp/primary%20education/class%20four/amar%20bangla%20boi/Pat%2018.mp4",
+              duration: "9:00"
+            }
+          }
+        ]
+      },
+      {
+        id: "ch-19",
+        name: "লাল জামা",
+        topics: [
+          {
+            id: "t-19-01",
+            name: "লাল জামা",
+            pdfStartPage: 99,
+            pdfEndPage: 103,
+            video: {
+              title: "লাল জামা",
+              url: "http://digitalcontent.ictd.gov.bd/tmp/primary%20education/class%20four/amar%20bangla%20boi/Pat%2019.mp4",
+              duration: "9:00"
+            }
+          }
+        ]
+      },
+      {
+        id: "ch-20",
+        name: "চারদিকে দেখি",
+        topics: [
+          {
+            id: "t-20-01",
+            name: "চারদিকে দেখি",
+            pdfStartPage: 104,
+            pdfEndPage: 104,
+            video: {
+              title: "চারদিকে দেখি",
+              url: "http://digitalcontent.ictd.gov.bd/tmp/primary%20education/class%20four/amar%20bangla%20boi/Pat%2020.mp4",
+              duration: "5:00"
+            }
+          },
+          {
+            id: "t-20-02",
+            name: "সংকেত বুঝি",
+            pdfStartPage: 105,
+            pdfEndPage: 108,
+            video: {
+              title: "সংকেত বুঝি",
+              url: "http://digitalcontent.ictd.gov.bd/tmp/primary%20education/class%20four/amar%20bangla%20boi/Pat%2020.mp4",
+              duration: "8:00"
+            }
+          }
+        ]
+      },
+      {
+        id: "ch-21",
+        name: "ভয় পেয়ো না",
+        topics: [
+          {
+            id: "t-21-01",
+            name: "ভয় পেয়ো না",
+            pdfStartPage: 109,
+            pdfEndPage: 112,
+            video: {
+              title: "ভয় পেয়ো না",
+              url: "http://digitalcontent.ictd.gov.bd/tmp/primary%20education/class%20four/amar%20bangla%20boi/Pat%2021.mp4",
+              duration: "10:00"
+            }
+          }
+        ]
+      },
+      {
+        id: "ch-22",
+        name: "খলিফা উমর (রা)",
+        topics: [
+          {
+            id: "t-22-01",
+            name: "খলিফা উমর (রা)",
+            pdfStartPage: 113,
+            pdfEndPage: 119,
+            video: {
+              title: "খলিফা উমর (রা)",
+              url: "http://digitalcontent.ictd.gov.bd/tmp/primary%20education/class%20four/amar%20bangla%20boi/Pat%2022.mp4",
+              duration: "11:00"
+            }
+          }
+        ]
+      },
+      {
+        id: "ch-23",
+        name: "পাঠাগারের সদস্য হই",
+        topics: [
+          {
+            id: "t-23-01",
+            name: "পাঠাগারের সদস্য হই",
+            pdfStartPage: 120,
+            pdfEndPage: 123,
+            video: {
+              title: "পাঠাগারের সদস্য হই",
+              url: "http://digitalcontent.ictd.gov.bd/tmp/primary%20education/class%20four/amar%20bangla%20boi/Pat%2023.mp4",
+              duration: "8:00"
+            }
+          },
+          {
+            id: "t-23-02",
+            name: "আমার বাংলা বই কেমন লেগেছে",
+            pdfStartPage: 124,
+            pdfEndPage: 125,
+            video: {
+              title: "আমার বাংলা বই কেমন লেগেছে",
+              url: "http://digitalcontent.ictd.gov.bd/tmp/primary%20education/class%20four/amar%20bangla%20boi/Pat%2023.mp4",
+              duration: "5:00"
+            }
+          }
+        ]
+      }
+    ]
+  },
   "5": {},
 };
 

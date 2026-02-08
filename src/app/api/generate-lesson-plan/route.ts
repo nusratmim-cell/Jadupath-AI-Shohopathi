@@ -9,6 +9,7 @@ import {
   safeJsonParse,
   withTimeout,
 } from "@/lib/apiUtils";
+import { getTextbookImages, getImagePartsForGemini } from "@/lib/textbookImageHelper";
 
 const LESSON_PLAN_SYSTEM_PROMPT = `তুমি একজন অভিজ্ঞ শিক্ষা পরিকল্পনাকারী। বাংলাদেশের প্রাথমিক বিদ্যালয়ের শিক্ষকদের জন্য কার্যকর পাঠ পরিকল্পনা তৈরি করো।
 
@@ -19,10 +20,12 @@ STRICT LANGUAGE REQUIREMENT:
 
 নিয়ম:
 - বাংলায় উত্তর দাও
+- পাঠ্যবইয়ের (মূলবই) বিষয়বস্তু বিশ্লেষণ করে পাঠ পরিকল্পনা তৈরি করো
 - NCTB পাঠ্যক্রম অনুযায়ী পরিকল্পনা করো
 - বাস্তবসম্মত ও প্রয়োগযোগ্য পরিকল্পনা তৈরি করো
 - শিক্ষার্থী-কেন্দ্রিক কার্যক্রম অন্তর্ভুক্ত করো
 - সময় ব্যবস্থাপনা সুষ্ঠুভাবে করো
+- পাঠ্যবইয়ে যে উদাহরণ, ছবি, বা কার্যক্রম আছে সেগুলো পাঠ পরিকল্পনায় অন্তর্ভুক্ত করো
 
 JSON ফরম্যাট এ উত্তর দাও:
 {
@@ -60,6 +63,11 @@ interface RequestBody {
   chapterName?: string;
   topicName: string;
   duration: string;
+  classId?: string;
+  subjectId?: string;
+  chapterId?: string;
+  startPage?: number;
+  endPage?: number;
 }
 
 export async function POST(request: NextRequest) {
@@ -104,6 +112,24 @@ export async function POST(request: NextRequest) {
         type: "string",
         pattern: /^\d+$/,
       },
+      classId: {
+        type: "string",
+        maxLength: 10,
+      },
+      subjectId: {
+        type: "string",
+        maxLength: 50,
+      },
+      chapterId: {
+        type: "string",
+        maxLength: 100,
+      },
+      startPage: {
+        type: "number",
+      },
+      endPage: {
+        type: "number",
+      },
     });
 
     if (!validation.valid) {
@@ -113,7 +139,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { className, chapterName, topicName, duration } = validation.data!;
+    const { className, chapterName, topicName, duration, classId, subjectId, chapterId, startPage, endPage } = validation.data!;
 
     // Sanitize inputs
     const sanitizedClassName = sanitizeString(className);
@@ -147,14 +173,38 @@ export async function POST(request: NextRequest) {
         systemInstruction: LESSON_PLAN_SYSTEM_PROMPT,
       });
 
-      const prompt = `ক্লাস: ${sanitizedClassName}
+      // Fetch textbook images if page info is provided (মূলবই থেকে ছবি)
+      let imageParts: any[] = [];
+      if (classId && subjectId && chapterId && startPage && endPage) {
+        try {
+          console.log(`Fetching textbook images for lesson plan: ${classId}/${subjectId}/${chapterId} pages ${startPage}-${endPage}`);
+          const images = await getTextbookImages(classId, subjectId, chapterId, startPage, endPage);
+          const imageUrls = images.map(img => img.url);
+          imageParts = await getImagePartsForGemini(imageUrls);
+          console.log(`Successfully loaded ${imageParts.length} textbook images for lesson plan`);
+        } catch (imageError) {
+          console.error("Error fetching textbook images:", imageError);
+          // Continue without images
+        }
+      }
+
+      const prompt = `${imageParts.length > 0 ? "উপরের পাঠ্যবইয়ের (মূলবই) ছবিগুলো বিশ্লেষণ করে" : ""} নিচের তথ্যের ভিত্তিতে একটি সম্পূর্ণ পাঠ পরিকল্পনা তৈরি করো:
+
+ক্লাস: ${sanitizedClassName}
 অধ্যায়: ${sanitizedChapterName}
 টপিক: ${sanitizedTopicName}
+${startPage && endPage ? `পৃষ্ঠা: ${startPage} - ${endPage}` : ""}
 ক্লাসের সময়কাল: ${durationNum} মিনিট
 
-এই তথ্যের ভিত্তিতে একটি সম্পূর্ণ পাঠ পরিকল্পনা তৈরি করো। শুধু JSON অবজেক্ট দাও, অন্য কিছু না:`;
+${imageParts.length > 0 ? "পাঠ্যবইয়ে যে উদাহরণ, ছবি, গল্প, কবিতা বা কার্যক্রম আছে সেগুলো পাঠ পরিকল্পনায় অন্তর্ভুক্ত করো।" : ""}
 
-      const result = await withTimeout(model.generateContent(prompt), 45000, "সময় শেষ হয়ে গেছে, আবার চেষ্টা করুন");
+শুধু JSON অবজেক্ট দাও, অন্য কিছু না:`;
+
+      // Build content parts (images + text)
+      const contentParts = [...imageParts, { text: prompt }];
+
+      // Add 60-second timeout for AI generation with vision
+      const result = await withTimeout(model.generateContent(contentParts), 60000, "সময় শেষ হয়ে গেছে, আবার চেষ্টা করুন");
       const responseText = result.response.text();
 
       // Extract JSON from response

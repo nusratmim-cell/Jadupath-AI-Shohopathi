@@ -11,6 +11,7 @@ import {
   getProfileByUserId,
   type TeacherProfile,
 } from "@/lib/auth";
+import { uploadProfileImage } from "@/lib/storage";
 
 // Available classes (Class 1-5)
 const PRIMARY_CLASSES = [
@@ -59,6 +60,7 @@ export default function OnboardingPage() {
 
   // Error state
   const [error, setError] = useState("");
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   // Check auth and load existing data
   useEffect(() => {
@@ -89,21 +91,34 @@ export default function OnboardingPage() {
     setIsLoading(false);
   }, [router]);
 
-  // Handle profile picture upload
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Handle profile picture upload - uploads to Supabase Storage
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > 5 * 1024 * 1024) {
-        setError("ছবির সাইজ ৫MB এর কম হতে হবে");
-        return;
-      }
+    if (!file || !userId) return;
 
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setProfilePicture(reader.result as string);
+    if (file.size > 5 * 1024 * 1024) {
+      setError("ছবির সাইজ ৫MB এর কম হতে হবে");
+      return;
+    }
+
+    setIsUploadingImage(true);
+    setError("");
+
+    try {
+      // Upload to Supabase Storage - no fallback
+      const result = await uploadProfileImage(userId, file);
+
+      if (result.error) {
+        setError(result.error);
+      } else {
+        setProfilePicture(result.url);
         setError("");
-      };
-      reader.readAsDataURL(file);
+      }
+    } catch (err) {
+      console.error("Image upload error:", err);
+      setError("ছবি আপলোড ব্যর্থ হয়েছে। আবার চেষ্টা করুন।");
+    } finally {
+      setIsUploadingImage(false);
     }
   };
 
@@ -128,6 +143,12 @@ export default function OnboardingPage() {
   // Handle form submission
   const handleSubmit = async () => {
     setError("");
+
+    if (!userId) {
+      setError("লগইন সেশন পাওয়া যায়নি। আবার লগইন করুন।");
+      router.push("/");
+      return;
+    }
 
     if (!name.trim()) {
       setError("আপনার নাম লিখুন");
@@ -169,8 +190,10 @@ export default function OnboardingPage() {
 
       await new Promise((resolve) => setTimeout(resolve, 300));
       router.push("/students/setup");
-    } catch {
-      setError("কিছু সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+    } catch (err) {
+      console.error("Onboarding submission error:", err);
+      const errorMessage = err instanceof Error ? err.message : "Unknown error";
+      setError(`সমস্যা: ${errorMessage}`);
       setIsSaving(false);
     }
   };
@@ -223,24 +246,33 @@ export default function OnboardingPage() {
             {/* Profile Picture */}
             <div className="flex justify-center items-center pt-6 mb-6">
               <div
-                className="relative aspect-square rounded-full border-4 border-white shadow-xl flex items-center justify-center cursor-pointer hover:scale-105 transition-transform overflow-hidden bg-white"
+                className="relative cursor-pointer hover:scale-105 transition-transform"
                 style={{ width: 'clamp(96px, 15vw, 128px)', height: 'clamp(96px, 15vw, 128px)' }}
-                onClick={() => fileInputRef.current?.click()}
+                onClick={() => !isUploadingImage && fileInputRef.current?.click()}
               >
-                {profilePicture ? (
-                  <Image
-                    src={profilePicture}
-                    alt="প্রোফাইল"
-                    fill
-                    className="object-cover"
-                  />
-                ) : (
-                  <svg className="w-12 h-12 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                  </svg>
-                )}
-                <div className="absolute bottom-0 right-0 aspect-square rounded-full flex items-center justify-center border-2 border-white bg-[#cf278d]" style={{ width: 'clamp(24px, 4vw, 32px)', height: 'clamp(24px, 4vw, 32px)' }}>
-                  <svg className="text-white flex-shrink-0" style={{ width: 'clamp(14px, 2.5vw, 18px)', height: 'clamp(14px, 2.5vw, 18px)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                {/* Profile picture circle */}
+                <div className="w-full h-full rounded-full border-4 border-white shadow-xl flex items-center justify-center overflow-hidden bg-white">
+                  {isUploadingImage ? (
+                    <div className="w-10 h-10 border-3 border-[#cf278d] border-t-transparent rounded-full animate-spin"></div>
+                  ) : profilePicture ? (
+                    <Image
+                      src={profilePicture}
+                      alt="প্রোফাইল"
+                      fill
+                      className="object-cover"
+                    />
+                  ) : (
+                    <svg className="w-12 h-12 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                  )}
+                </div>
+                {/* Camera icon - positioned outside the clipped area */}
+                <div
+                  className="absolute bottom-0 right-0 rounded-full flex items-center justify-center border-2 border-white bg-[#cf278d] shadow-lg"
+                  style={{ width: 'clamp(28px, 5vw, 36px)', height: 'clamp(28px, 5vw, 36px)' }}
+                >
+                  <svg className="text-white" style={{ width: 'clamp(16px, 3vw, 20px)', height: 'clamp(16px, 3vw, 20px)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
                   </svg>

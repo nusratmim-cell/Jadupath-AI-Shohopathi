@@ -29,6 +29,7 @@ import { getCachedChapters } from "@/lib/content";
 import { useChromecast } from "@/hooks/useChromecast";
 import { CastButton } from "@/components";
 import { generateQuizHTML } from "@/lib/castHelpers";
+import * as XLSX from "xlsx";
 
 // Classroom phases - Linear flow
 type Phase = "attendance" | "teaching" | "quiz" | "summary";
@@ -63,7 +64,11 @@ export default function ClassroomPage() {
   const [addStudentMode, setAddStudentMode] = useState<"single" | "photo" | null>(null);
   const [singleName, setSingleName] = useState("");
   const nameInputRef = useRef<HTMLInputElement>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
+  const excelInputRef = useRef<HTMLInputElement>(null);
   const [successMessage, setSuccessMessage] = useState("");
+  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
+  const [isUploadingExcel, setIsUploadingExcel] = useState(false);
   
   // Teaching flow state - now includes subject selection
   const [teachingStep, setTeachingStep] = useState<"subjects" | "chapters" | "topics">("subjects");
@@ -306,34 +311,107 @@ export default function ClassroomPage() {
     nameInputRef.current?.focus();
   };
 
-  // Simulate photo upload (OCR) - directly adds students
-  const handlePhotoUpload = () => {
-    if (!user) return;
-    
-    // Simulated OCR result
-    const simulatedNames = [
-      "রাকিব হাসান",
-      "ফাতেমা আক্তার",
-      "সাকিব আহমেদ",
-      "নুসরাত জাহান",
-      "তানভীর রহমান",
-    ];
-    
-    const startRoll = parseInt(getNextRoll());
-    const studentsToAdd = simulatedNames.map((name, i) => ({
-      name,
-      rollNumber: String(startRoll + i).padStart(2, "0"),
-    }));
+  // Handle photo upload (OCR) - uses Gemini Vision API via /api/extract-students
+  const handlePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (!user || !event.target.files?.[0]) return;
 
-    addMultipleStudents(user.id, classId, studentsToAdd);
+    setIsUploadingPhoto(true);
+    const file = event.target.files[0];
 
-    // Refresh students list
-    const updatedStudents = getStudentsForClass(user.id, classId);
-    setStudents(updatedStudents);
+    // Convert to base64
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const imageData = e.target?.result as string;
 
-    setAddStudentMode(null);
-    setSuccessMessage(`${simulatedNames.length} জন শিক্ষার্থী যোগ হয়েছে!`);
-    setTimeout(() => setSuccessMessage(""), 3000);
+      try {
+        const response = await fetch('/api/extract-students', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ imageData }),
+        });
+
+        const data = await response.json();
+
+        if (data.students && data.students.length > 0) {
+          const startRoll = parseInt(getNextRoll());
+          const studentsToAdd = data.students.map((s: { name: string; rollNumber?: string }, i: number) => ({
+            name: s.name,
+            rollNumber: s.rollNumber || String(startRoll + i).padStart(2, "0"),
+          }));
+
+          addMultipleStudents(user.id, classId, studentsToAdd);
+          const updatedStudents = getStudentsForClass(user.id, classId);
+          setStudents(updatedStudents);
+          setSuccessMessage(`${data.students.length} জন শিক্ষার্থী যোগ হয়েছে!`);
+        } else {
+          setSuccessMessage(data.error || "কোনো শিক্ষার্থী পাওয়া যায়নি। স্পষ্ট ছবি ব্যবহার করুন।");
+        }
+      } catch (error) {
+        console.error("OCR error:", error);
+        setSuccessMessage("ছবি প্রসেস করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+      } finally {
+        setIsUploadingPhoto(false);
+        setAddStudentMode(null);
+        if (photoInputRef.current) photoInputRef.current.value = "";
+        setTimeout(() => setSuccessMessage(""), 4000);
+      }
+    };
+
+    reader.readAsDataURL(file);
+  };
+
+  // Handle Excel/CSV upload - parses file and extracts student names
+  const handleExcelUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (!user || !event.target.files?.[0]) return;
+
+    setIsUploadingExcel(true);
+    const file = event.target.files[0];
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const data = new Uint8Array(e.target?.result as ArrayBuffer);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const sheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[sheetName];
+        const jsonData = XLSX.utils.sheet_to_json(worksheet) as Record<string, unknown>[];
+
+        // Extract student names from common column headers
+        const extractedStudents: { name: string; rollNumber: string }[] = [];
+        const startRoll = parseInt(getNextRoll());
+
+        jsonData.forEach((row, index) => {
+          // Look for name in common Bengali/English column headers
+          const name = row['নাম'] || row['Name'] || row['name'] || row['শিক্ষার্থীর নাম'] || row['Student Name'] || row['নাম '] || row['NAME'];
+          const roll = row['রোল'] || row['Roll'] || row['roll'] || row['Roll Number'] || row['রোল নম্বর'] || row['ROLL'];
+
+          if (name && typeof name === 'string' && name.trim()) {
+            extractedStudents.push({
+              name: name.trim(),
+              rollNumber: roll ? String(roll).padStart(2, "0") : String(startRoll + index).padStart(2, "0"),
+            });
+          }
+        });
+
+        if (extractedStudents.length > 0) {
+          addMultipleStudents(user.id, classId, extractedStudents);
+          const updatedStudents = getStudentsForClass(user.id, classId);
+          setStudents(updatedStudents);
+          setSuccessMessage(`${extractedStudents.length} জন শিক্ষার্থী যোগ হয়েছে!`);
+        } else {
+          setSuccessMessage("কোনো শিক্ষার্থী পাওয়া যায়নি। 'নাম' বা 'Name' কলাম আছে কিনা দেখুন।");
+        }
+      } catch (error) {
+        console.error("Excel parse error:", error);
+        setSuccessMessage("ফাইল পড়তে সমস্যা হয়েছে। সঠিক ফরম্যাট ব্যবহার করুন।");
+      } finally {
+        setIsUploadingExcel(false);
+        if (excelInputRef.current) excelInputRef.current.value = "";
+        setTimeout(() => setSuccessMessage(""), 4000);
+      }
+    };
+
+    reader.readAsArrayBuffer(file);
   };
 
   if (isLoading) {
@@ -530,19 +608,34 @@ export default function ClassroomPage() {
                       </button>
                       
                       {/* Option 2: Photo Upload */}
+                      <input
+                        type="file"
+                        ref={photoInputRef}
+                        accept="image/*"
+                        capture="environment"
+                        onChange={handlePhotoUpload}
+                        className="hidden"
+                      />
                       <button
-                        onClick={handlePhotoUpload}
-                        className="group relative bg-white border-2 border-slate-200 hover:border-purple-400 rounded-2xl p-5 text-left transition-all hover:shadow-lg active:scale-[0.98]"
+                        onClick={() => photoInputRef.current?.click()}
+                        disabled={isUploadingPhoto}
+                        className="group relative bg-white border-2 border-slate-200 hover:border-purple-400 rounded-2xl p-5 text-left transition-all hover:shadow-lg active:scale-[0.98] disabled:opacity-60"
                       >
                         <div className="flex items-center gap-4">
                           <div className="w-14 h-14 bg-gradient-to-br from-purple-400 to-purple-600 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
-                            <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-                            </svg>
+                            {isUploadingPhoto ? (
+                              <div className="w-7 h-7 border-3 border-white border-t-transparent rounded-full animate-spin"></div>
+                            ) : (
+                              <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                              </svg>
+                            )}
                           </div>
                           <div className="flex-1">
-                            <p className="font-bold text-slate-800 text-lg mb-1">ছবি থেকে নাম</p>
+                            <p className="font-bold text-slate-800 text-lg mb-1">
+                              {isUploadingPhoto ? "AI প্রসেস করছে..." : "ছবি থেকে নাম"}
+                            </p>
                             <p className="text-slate-500 text-sm">হাজিরা খাতার ছবি থেকে স্বয়ংক্রিয়ভাবে নাম নিন</p>
                           </div>
                           <svg className="w-5 h-5 text-slate-400 group-hover:text-purple-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -552,43 +645,32 @@ export default function ClassroomPage() {
                       </button>
                       
                       {/* Option 3: Excel Upload */}
+                      <input
+                        type="file"
+                        ref={excelInputRef}
+                        accept=".xlsx,.xls,.csv"
+                        onChange={handleExcelUpload}
+                        className="hidden"
+                      />
                       <button
-                        onClick={() => {
-                          if (!user) return;
-                          // Simulate Excel upload - directly adds students
-                          const simulatedNames = [
-                            "আব্দুল করিম",
-                            "সালমা বেগম",
-                            "মোহাম্মদ আলী",
-                            "আয়েশা খাতুন",
-                            "রফিকুল ইসলাম",
-                          ];
-                          
-                          const startRoll = parseInt(getNextRoll());
-                          const studentsToAdd = simulatedNames.map((name, i) => ({
-                            name,
-                            rollNumber: String(startRoll + i).padStart(2, "0"),
-                          }));
-
-                          addMultipleStudents(user.id, classId, studentsToAdd);
-
-                          // Refresh students list
-                          const updatedStudents = getStudentsForClass(user.id, classId);
-                          setStudents(updatedStudents);
-
-                          setSuccessMessage(`${simulatedNames.length} জন শিক্ষার্থী যোগ হয়েছে!`);
-                          setTimeout(() => setSuccessMessage(""), 3000);
-                        }}
-                        className="group relative bg-white border-2 border-slate-200 hover:border-blue-400 rounded-2xl p-5 text-left transition-all hover:shadow-lg active:scale-[0.98]"
+                        onClick={() => excelInputRef.current?.click()}
+                        disabled={isUploadingExcel}
+                        className="group relative bg-white border-2 border-slate-200 hover:border-blue-400 rounded-2xl p-5 text-left transition-all hover:shadow-lg active:scale-[0.98] disabled:opacity-60"
                       >
                         <div className="flex items-center gap-4">
                           <div className="w-14 h-14 bg-gradient-to-br from-blue-400 to-blue-600 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
-                            <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                            </svg>
+                            {isUploadingExcel ? (
+                              <div className="w-7 h-7 border-3 border-white border-t-transparent rounded-full animate-spin"></div>
+                            ) : (
+                              <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                              </svg>
+                            )}
                           </div>
                           <div className="flex-1">
-                            <p className="font-bold text-slate-800 text-lg mb-1">Excel আপলোড</p>
+                            <p className="font-bold text-slate-800 text-lg mb-1">
+                              {isUploadingExcel ? "ফাইল প্রসেস হচ্ছে..." : "Excel আপলোড"}
+                            </p>
                             <p className="text-slate-500 text-sm">Excel বা CSV ফাইল থেকে শিক্ষার্থী যোগ করুন</p>
                           </div>
                           <svg className="w-5 h-5 text-slate-400 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">

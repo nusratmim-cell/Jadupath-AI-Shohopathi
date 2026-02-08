@@ -194,7 +194,33 @@ export default function TopicContentPage() {
   // Toast notifications
   const { toasts, removeToast, success, info } = useToast();
 
-  // Video player state (YouTube embed handles its own controls)
+  // Video player state
+  const [videoError, setVideoError] = useState(false);
+
+  // Helper functions for video URL detection
+  const isYouTubeUrl = (url: string): boolean => {
+    return url.includes('youtube.com') || url.includes('youtu.be');
+  };
+
+  const isVimeoUrl = (url: string): boolean => {
+    return url.includes('vimeo.com');
+  };
+
+  const getYouTubeEmbedUrl = (url: string): string => {
+    const videoId = url.includes('v=')
+      ? url.split('v=')[1].split('&')[0]
+      : url.split('/').pop()?.split('?')[0];
+    return `https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1&enablejsapi=1`;
+  };
+
+  const getVimeoEmbedUrl = (url: string): string => {
+    const videoId = url.split('/').pop();
+    return `https://player.vimeo.com/video/${videoId}`;
+  };
+
+  const handleVideoError = () => {
+    setVideoError(true);
+  };
 
   // AI Quiz state
   const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[]>([]);
@@ -257,6 +283,11 @@ export default function TopicContentPage() {
 
     fetchTopic();
   }, [classId, subjectId, chapterId, topicId]);
+
+  // Reset video error state when topic changes
+  useEffect(() => {
+    setVideoError(false);
+  }, [topic?.video?.url]);
 
   useEffect(() => {
     const currentUser = getCurrentUser();
@@ -532,6 +563,12 @@ export default function TopicContentPage() {
           topicName: topic?.name,
           chapterName: chapterName,
           chatHistory: chatHistory,
+          // Pass textbook context for authentic answers from মূলবই
+          classId,
+          subjectId,
+          chapterId,
+          startPage: topic?.pdfStartPage,
+          endPage: topic?.pdfEndPage,
         }),
       });
 
@@ -835,18 +872,52 @@ export default function TopicContentPage() {
               </div>
             )}
 
-            {/* YouTube Video Player */}
+            {/* Universal Video Player - Plays ALL video types inline */}
             <div className="p-4">
               {topic?.video?.url ? (
                 <div className="bg-black rounded-lg overflow-hidden">
                   <div className="aspect-video">
-                    <iframe
-                      src={`https://www.youtube.com/embed/${topic.video.url.includes('v=') ? topic.video.url.split('v=')[1].split('&')[0] : topic.video.url.split('/').pop()}?rel=0&modestbranding=1&enablejsapi=1`}
-                      className="w-full h-full"
-                      title={topic.video.title}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                      allowFullScreen
-                    />
+                    {/* YouTube videos - use iframe embed */}
+                    {isYouTubeUrl(topic.video.url) ? (
+                      <iframe
+                        src={getYouTubeEmbedUrl(topic.video.url)}
+                        className="w-full h-full"
+                        title={topic.video.title}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowFullScreen
+                      />
+                    ) : isVimeoUrl(topic.video.url) ? (
+                      /* Vimeo videos - use iframe embed */
+                      <iframe
+                        src={getVimeoEmbedUrl(topic.video.url)}
+                        className="w-full h-full"
+                        title={topic.video.title}
+                        allow="autoplay; fullscreen; picture-in-picture"
+                        allowFullScreen
+                      />
+                    ) : videoError ? (
+                      /* Fallback: If HTML5 video fails, try iframe */
+                      <iframe
+                        src={topic.video.url}
+                        className="w-full h-full"
+                        title={topic.video.title}
+                        allow="autoplay; fullscreen"
+                        allowFullScreen
+                      />
+                    ) : (
+                      /* Direct video files (MP4, WebM, etc.) - HTML5 video player */
+                      <video
+                        src={topic.video.url}
+                        className="w-full h-full"
+                        controls
+                        controlsList="nodownload"
+                        poster={topic.video.thumbnail}
+                        preload="auto"
+                        onError={handleVideoError}
+                      >
+                        আপনার ব্রাউজার ভিডিও সাপোর্ট করে না
+                      </video>
+                    )}
                   </div>
                 </div>
               ) : (

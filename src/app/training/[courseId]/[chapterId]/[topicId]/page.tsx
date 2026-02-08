@@ -481,7 +481,7 @@ export default function TopicLearningPage() {
                     : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                 }`}
               >
-                শিখো সহায়ক
+                জাদু সহায়ক
               </button>
             </div>
           </div>
@@ -802,58 +802,43 @@ export default function TopicLearningPage() {
                 <p className="text-white/90 text-xs">{topic.name}</p>
               </div>
 
-              {topic.videoUrl || topic.video?.url ? (
-                <>
-                  {/* YouTube Video */}
-                  <div className="relative aspect-video bg-gray-900">
-                    <iframe
-                      src={topic.videoUrl || topic.video?.url || "https://www.youtube.com/embed/XRiKMbUckwo"}
-                      className="w-full h-full border-0"
-                      title="ভিডিও শিক্ষা"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                    />
-                  </div>
+              {/* YouTube Video - Same video for all training topics */}
+              <div className="relative aspect-video bg-gray-900">
+                <iframe
+                  src="https://www.youtube.com/embed/t5wV2byhyXI"
+                  className="w-full h-full border-0"
+                  title="ভিডিও শিক্ষা"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              </div>
 
-                  {/* Video Info */}
-                  <div className="p-4 bg-gradient-to-br from-purple-50 to-indigo-50">
-                    <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 bg-purple-600 rounded-full flex items-center justify-center flex-shrink-0">
-                        <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                      </div>
-                      <div className="flex-1">
-                        <h3 className="text-sm font-bold text-gray-800 mb-1">
-                          শিক্ষণীয় ভিডিও
-                        </h3>
-                        <p className="text-xs text-gray-600 leading-relaxed">
-                          এই ভিডিওটি দেখে টপিক সম্পর্কে আরও ভালোভাবে বুঝুন। প্রয়োজনে একাধিকবার দেখতে পারেন।
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </>
-              ) : (
-                /* No video available */
-                <div className="p-8 text-center text-gray-500">
-                  <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              {/* Video Info */}
+              <div className="p-4 bg-gradient-to-br from-purple-50 to-indigo-50">
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 bg-purple-600 rounded-full flex items-center justify-center flex-shrink-0">
+                    <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                   </div>
-                  <p className="text-sm font-semibold mb-1">ভিডিও শীঘ্রই আসছে</p>
-                  <p className="text-xs text-gray-400">এই টপিকের ভিডিও প্রস্তুত করা হচ্ছে</p>
+                  <div className="flex-1">
+                    <h3 className="text-sm font-bold text-gray-800 mb-1">
+                      শিক্ষণীয় ভিডিও
+                    </h3>
+                    <p className="text-xs text-gray-600 leading-relaxed">
+                      এই ভিডিওটি দেখে টপিক সম্পর্কে আরও ভালোভাবে বুঝুন। প্রয়োজনে একাধিকবার দেখতে পারেন।
+                    </p>
+                  </div>
                 </div>
-              )}
+              </div>
             </div>
           )}
 
           {/* AI Tab */}
           {activeTab === "ai" && (
             <div className="bg-white rounded-xl shadow-lg p-4 h-[550px] flex flex-col">
-              <h2 className="text-base font-bold text-gray-800 mb-3">শিখো সহায়ক</h2>
+              <h2 className="text-base font-bold text-gray-800 mb-3">জাদু সহায়ক</h2>
 
               {/* Messages Area */}
               <div className="flex-1 overflow-y-auto mb-3 space-y-2 bg-gray-50 rounded-lg p-3">

@@ -9,9 +9,10 @@ import {
   sanitizeString,
   withTimeout,
 } from "@/lib/apiUtils";
+import { getTextbookImages, getImagePartsForGemini } from "@/lib/textbookImageHelper";
 
 // System instruction for the AI tutor - General purpose assistant
-const SYSTEM_INSTRUCTION = `তুমি "শিখো সহায়ক" - বাংলাদেশের প্রাথমিক বিদ্যালয়ের শিক্ষকদের জন্য একজন বুদ্ধিমান সহকারী।
+const SYSTEM_INSTRUCTION = `তুমি "জাদুপথ" - বাংলাদেশের প্রাথমিক বিদ্যালয়ের শিক্ষকদের জন্য একজন বুদ্ধিমান সহকারী।
 
 CRITICAL LANGUAGE INSTRUCTION - MUST FOLLOW:
 - You MUST respond ONLY in Bengali script (বাংলা লিপি)
@@ -52,6 +53,11 @@ interface RequestBody {
   topicName?: string;
   chapterName?: string;
   chatHistory?: Array<{ role: string; content: string }>;
+  classId?: string;
+  subjectId?: string;
+  chapterId?: string;
+  startPage?: number;
+  endPage?: number;
 }
 
 export async function POST(request: NextRequest) {
@@ -96,6 +102,24 @@ export async function POST(request: NextRequest) {
         type: "array",
         maxLength: 50, // Limit chat history to prevent memory issues
       },
+      classId: {
+        type: "string",
+        maxLength: 10,
+      },
+      subjectId: {
+        type: "string",
+        maxLength: 50,
+      },
+      chapterId: {
+        type: "string",
+        maxLength: 100,
+      },
+      startPage: {
+        type: "number",
+      },
+      endPage: {
+        type: "number",
+      },
     });
 
     if (!validation.valid) {
@@ -108,7 +132,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { question, topicName, chapterName, chatHistory } = validation.data!;
+    const { question, topicName, chapterName, chatHistory, classId, subjectId, chapterId, startPage, endPage } = validation.data!;
 
     // Sanitize inputs
     const sanitizedQuestion = sanitizeString(question);
@@ -151,10 +175,37 @@ export async function POST(request: NextRequest) {
         },
       });
 
-      // Build context with optional topic information
+      // Fetch textbook images if page info is provided (মূলবই থেকে ছবি)
+      let imageParts: any[] = [];
+      if (classId && subjectId && chapterId && startPage && endPage) {
+        try {
+          console.log(`Fetching textbook images for ask: ${classId}/${subjectId}/${chapterId} pages ${startPage}-${endPage}`);
+          const images = await getTextbookImages(classId, subjectId, chapterId, startPage, endPage);
+          const imageUrls = images.map(img => img.url);
+          imageParts = await getImagePartsForGemini(imageUrls);
+          console.log(`Successfully loaded ${imageParts.length} textbook images for ask`);
+        } catch (imageError) {
+          console.error("Error fetching textbook images:", imageError);
+          // Continue without images
+        }
+      }
+
+      // Build context with optional topic information and textbook content
       let context = `প্রশ্ন: ${sanitizedQuestion}\n\nউত্তর (বাংলায়):`;
 
-      if (sanitizedTopicName || sanitizedChapterName) {
+      if (imageParts.length > 0) {
+        // If textbook images are available, reference them
+        context = `বর্তমান প্রসঙ্গ:
+${sanitizedChapterName ? `অধ্যায়: ${sanitizedChapterName}` : ''}
+${sanitizedTopicName ? `টপিক: ${sanitizedTopicName}` : ''}
+${startPage && endPage ? `পৃষ্ঠা: ${startPage} - ${endPage}` : ''}
+
+উপরের পাঠ্যবইয়ের (মূলবই) ছবিগুলো দেখে নিচের প্রশ্নের উত্তর দাও:
+
+প্রশ্ন: ${sanitizedQuestion}
+
+উত্তর (পাঠ্যবইয়ের বিষয়বস্তু অনুযায়ী বাংলায়):`;
+      } else if (sanitizedTopicName || sanitizedChapterName) {
         context = `বর্তমান প্রসঙ্গ:
 ${sanitizedChapterName ? `অধ্যায়: ${sanitizedChapterName}` : ''}
 ${sanitizedTopicName ? `টপিক: ${sanitizedTopicName}` : ''}
@@ -173,14 +224,27 @@ ${sanitizedTopicName ? `টপিক: ${sanitizedTopicName}` : ''}
           parts: [{ text: sanitizeString(msg.content).slice(0, 2000) }],
         }));
 
-      const chat = model.startChat({ history: sanitizedHistory });
-      // Add 45-second timeout for AI response
-      const result = await withTimeout(
-        chat.sendMessage(context),
-        45000,
-        "সময় শেষ হয়ে গেছে, আবার চেষ্টা করুন"
-      );
-      const text = result.response.text();
+      let text: string;
+
+      if (imageParts.length > 0) {
+        // If we have textbook images, use them directly with generateContent (vision model)
+        const contentParts = [...imageParts, { text: context }];
+        const result = await withTimeout(
+          model.generateContent(contentParts),
+          60000,
+          "সময় শেষ হয়ে গেছে, আবার চেষ্টা করুন"
+        );
+        text = result.response.text();
+      } else {
+        // No images, use chat mode for conversation history
+        const chat = model.startChat({ history: sanitizedHistory });
+        const result = await withTimeout(
+          chat.sendMessage(context),
+          45000,
+          "সময় শেষ হয়ে গেছে, আবার চেষ্টা করুন"
+        );
+        text = result.response.text();
+      }
 
       // Return streaming response with cleanup
       return createStreamingResponse(text, {

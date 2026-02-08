@@ -34,16 +34,52 @@ const generateSalt = (): string => {
 };
 
 /**
+ * Simple hash function fallback for non-secure contexts (development only)
+ * This is NOT cryptographically secure - only used when crypto.subtle is unavailable
+ */
+const simpleHash = (str: string): string => {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    const char = str.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash = hash & hash; // Convert to 32-bit integer
+  }
+  // Convert to positive hex string
+  const positiveHash = Math.abs(hash);
+  return positiveHash.toString(16).padStart(8, '0');
+};
+
+/**
+ * Generate a simple salt for fallback hashing
+ */
+const generateSimpleSalt = (): string => {
+  return Math.random().toString(36).substring(2, 15) +
+         Math.random().toString(36).substring(2, 15) +
+         Date.now().toString(36);
+};
+
+/**
  * Secure password hashing using PBKDF2 with unique salt per user
  * Format: salt:hash
+ * Falls back to simple hash in non-secure contexts (development over HTTP)
  */
 export const hashPassword = async (password: string, providedSalt?: string): Promise<string> => {
   if (!password || typeof password !== 'string') {
     throw new Error('Password must be a non-empty string');
   }
 
+  // Check if Web Crypto API is available (requires secure context)
   if (typeof crypto === 'undefined' || !crypto.subtle) {
-    throw new Error('Web Crypto API not available - secure password hashing not possible');
+    // Fallback for development over HTTP (non-secure context)
+    console.warn('⚠️ Web Crypto API not available - using fallback hash (development only)');
+    const salt = providedSalt || generateSimpleSalt();
+    const combined = salt + password + 'shikho_dev_salt';
+    // Create a longer hash by combining multiple simple hashes
+    const hash1 = simpleHash(combined);
+    const hash2 = simpleHash(combined + hash1);
+    const hash3 = simpleHash(hash1 + hash2);
+    const hash4 = simpleHash(hash2 + hash3);
+    return `dev:${salt}:${hash1}${hash2}${hash3}${hash4}`;
   }
 
   // Generate or use provided salt
@@ -85,10 +121,21 @@ export const hashPassword = async (password: string, providedSalt?: string): Pro
 
 /**
  * Verify password against hash
- * Supports both new format (salt:hash) and legacy SHA-256 format
+ * Supports: dev format (dev:salt:hash), new format (salt:hash), and legacy SHA-256 format
  */
 export const verifyPassword = async (password: string, storedHash: string): Promise<boolean> => {
   if (!password || !storedHash) return false;
+
+  // Check if it's dev fallback format (dev:salt:hash)
+  if (storedHash.startsWith('dev:')) {
+    const parts = storedHash.split(':');
+    if (parts.length === 3) {
+      const salt = parts[1];
+      const passwordHash = await hashPassword(password, salt);
+      return passwordHash === storedHash;
+    }
+    return false;
+  }
 
   // Check if it's new format (contains colon)
   if (storedHash.includes(':')) {
@@ -113,7 +160,14 @@ export const verifyPassword = async (password: string, storedHash: string): Prom
     return hashHex === storedHash;
   }
 
-  return false;
+  // Fallback for legacy format in non-secure context
+  const combined = legacySalt + password;
+  const hash1 = simpleHash(combined);
+  const hash2 = simpleHash(combined + hash1);
+  const hash3 = simpleHash(hash1 + hash2);
+  const hash4 = simpleHash(hash2 + hash3);
+  const fallbackHash = hash1 + hash2 + hash3 + hash4;
+  return fallbackHash === storedHash;
 };
 
 /**
