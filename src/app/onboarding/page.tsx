@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
@@ -40,6 +40,7 @@ const SECONDARY_SUBJECTS: { id: string; label: string; value: string }[] = [];
 export default function OnboardingPage() {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const hasInitialized = useRef(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -62,8 +63,12 @@ export default function OnboardingPage() {
   const [error, setError] = useState("");
   const [isUploadingImage, setIsUploadingImage] = useState(false);
 
-  // Check auth and load existing data
+  // Check auth and load existing data - only run once
   useEffect(() => {
+    // Prevent double initialization (React Strict Mode or router changes)
+    if (hasInitialized.current) return;
+    hasInitialized.current = true;
+
     const user = getCurrentUser();
     if (!user) {
       router.push("/");
