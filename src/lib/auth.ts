@@ -128,6 +128,15 @@ export const registerUser = async (
     const data = await response.json();
 
     if (!response.ok) {
+      // If it's a 409 (email exists), return the error without fallback
+      if (response.status === 409) {
+        return { success: false, message: data.error || "এই ইমেইল দিয়ে আগেই রেজিস্ট্রেশন করা হয়েছে" };
+      }
+      // For server errors (500), fall back to localStorage
+      if (response.status >= 500) {
+        logger.warn('API server error, falling back to localStorage');
+        return registerUserToLocalStorage(name, email, password, teachingType);
+      }
       return { success: false, message: data.error || "রেজিস্ট্রেশন ব্যর্থ হয়েছে" };
     }
 
@@ -244,6 +253,11 @@ export const loginUser = async (
     }
 
     const errorData = await response.json();
+    // For server errors (500+), fall back to localStorage
+    if (response.status >= 500) {
+      logger.warn('API server error, falling back to localStorage login');
+      return loginFromLocalStorage(email, password);
+    }
     return { success: false, message: errorData.error || "লগইন ব্যর্থ হয়েছে" };
   } catch (error) {
     logger.error('Login API error:', error);
