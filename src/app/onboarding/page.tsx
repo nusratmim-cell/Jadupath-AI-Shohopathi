@@ -170,7 +170,8 @@ export default function OnboardingPage() {
     setIsSaving(true);
 
     try {
-      updateUserName(userId, name);
+      // Update user name (async - calls API)
+      await updateUserName(userId, name);
 
       const profile: TeacherProfile = {
         userId,
@@ -185,10 +186,12 @@ export default function OnboardingPage() {
         updatedAt: new Date().toISOString(),
       };
 
-      saveTeacherProfile(profile);
-      completeOnboarding(userId);
+      // Save profile (async - calls API)
+      await saveTeacherProfile(profile);
 
-      await new Promise((resolve) => setTimeout(resolve, 300));
+      // Mark onboarding complete (async - calls API)
+      await completeOnboarding(userId);
+
       router.push("/students/setup");
     } catch (err) {
       console.error("Onboarding submission error:", err);
