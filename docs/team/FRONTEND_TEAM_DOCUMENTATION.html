@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadupath AI Shohopathi - Frontend Team Documentation</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: #fff;
+        }
+
+        h1 {
+            color: #354894;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            border-bottom: 4px solid #cf278d;
+            padding-bottom: 15px;
+        }
+
+        h2 {
+            color: #354894;
+            font-size: 1.8em;
+            margin-top: 50px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        h3 {
+            color: #1f2937;
+            font-size: 1.4em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+
+        h4 {
+            color: #374151;
+            font-size: 1.1em;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        p {
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            color: #6b7280;
+            font-size: 1.1em;
+            margin-bottom: 30px;
+        }
+
+        .meta-info {
+            background: #f3f4f6;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .meta-info span {
+            margin-right: 30px;
+            color: #4b5563;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+
+        th, td {
+            border: 1px solid #d1d5db;
+            padding: 12px 15px;
+            text-align: left;
+        }
+
+        th {
+            background: #354894;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) {
+            background: #f9fafb;
+        }
+
+        tr:hover {
+            background: #f3f4f6;
+        }
+
+        code {
+            background: #f3f4f6;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+            color: #e11d48;
+        }
+
+        pre {
+            background: #1f2937;
+            color: #f9fafb;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+        }
+
+        .diagram-container {
+            background: #fefefe;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 30px;
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .diagram-title {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+
+        .mermaid {
+            margin: 20px auto;
+        }
+
+        ul, ol {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #fdf2f8 0%, #ede9fe 100%);
+            border-left: 4px solid #cf278d;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .info-box {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .toc {
+            background: #f8fafc;
+            padding: 25px 30px;
+            border-radius: 12px;
+            margin: 30px 0;
+        }
+
+        .toc h3 {
+            margin-top: 0;
+            color: #354894;
+        }
+
+        .toc ol {
+            columns: 2;
+            column-gap: 40px;
+        }
+
+        .page-break {
+            page-break-before: always;
+        }
+
+        @media print {
+            body {
+                padding: 20px;
+            }
+
+            .diagram-container {
+                page-break-inside: avoid;
+            }
+
+            h2 {
+                page-break-after: avoid;
+            }
+
+            pre {
+                white-space: pre-wrap;
+                word-wrap: break-word;
+            }
+        }
+
+        .folder-tree {
+            background: #1f2937;
+            color: #10b981;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 0.85em;
+            line-height: 1.4;
+            overflow-x: auto;
+        }
+
+        .keyword {
+            color: #c084fc;
+        }
+
+        .string {
+            color: #fbbf24;
+        }
+
+        .comment {
+            color: #6b7280;
+        }
+
+        .function {
+            color: #60a5fa;
+        }
+    </style>
+</head>
+<body>
+    <h1>Jadupath AI Shohopathi</h1>
+    <p class="subtitle">Frontend Team Documentation</p>
+
+    <div class="meta-info">
+        <span><strong>For:</strong> Frontend Developers</span>
+        <span><strong>Version:</strong> 2.0</span>
+        <span><strong>Last Updated:</strong> February 2025</span>
+    </div>
+
+    <div class="toc">
+        <h3>Table of Contents</h3>
+        <ol>
+            <li>Tech Stack Overview</li>
+            <li>Project Structure</li>
+            <li>Component Architecture</li>
+            <li>Custom Hooks</li>
+            <li>State Management</li>
+            <li>Page-by-Page Guide</li>
+            <li>API Consumption Patterns</li>
+            <li>UI/UX Guidelines</li>
+            <li>Frontend-Backend Connection</li>
+            <li>Flowcharts & Diagrams</li>
+        </ol>
+    </div>
+
+    <!-- Section 1: Tech Stack -->
+    <h2>1. Tech Stack Overview</h2>
+
+    <table>
+        <tr>
+            <th>Technology</th>
+            <th>Version</th>
+            <th>Purpose</th>
+        </tr>
+        <tr>
+            <td><strong>Next.js</strong></td>
+            <td>16.1.4</td>
+            <td>React framework with App Router & SSR</td>
+        </tr>
+        <tr>
+            <td><strong>TypeScript</strong></td>
+            <td>5.x</td>
+            <td>Type safety</td>
+        </tr>
+        <tr>
+            <td><strong>Tailwind CSS</strong></td>
+            <td>4.x</td>
+            <td>Utility-first styling</td>
+        </tr>
+        <tr>
+            <td><strong>Supabase Client</strong></td>
+            <td>Latest</td>
+            <td>Database queries & storage access</td>
+        </tr>
+        <tr>
+            <td><strong>HLS.js</strong></td>
+            <td>Latest</td>
+            <td>Video streaming</td>
+        </tr>
+        <tr>
+            <td><strong>React</strong></td>
+            <td>19.x</td>
+            <td>UI library</td>
+        </tr>
+    </table>
+
+    <h3>Key Next.js Features Used</h3>
+    <ul>
+        <li><strong>App Router</strong> (<code>src/app/</code>) - File-based routing</li>
+        <li><strong>Server Components</strong> - Not used (all pages are <code>"use client"</code>)</li>
+        <li><strong>API Routes</strong> - Backend endpoints in <code>src/app/api/</code></li>
+        <li><strong>Dynamic Routes</strong> - <code>[classId]</code>, <code>[subjectId]</code>, etc.</li>
+    </ul>
+
+    <!-- Section 2: Project Structure -->
+    <h2>2. Project Structure</h2>
+
+    <div class="folder-tree">
+src/
+├── app/                          # PAGES (Next.js App Router)
+│   ├── page.tsx                  # Login/Register page (/)
+│   ├── layout.tsx                # Root layout (wraps all pages)
+│   ├── globals.css               # Global styles, animations
+│   │
+│   ├── onboarding/page.tsx       # Teacher profile setup
+│   ├── dashboard/page.tsx        # Main dashboard
+│   ├── students/                 # Student management
+│   │   ├── page.tsx              # Student list
+│   │   └── setup/page.tsx        # Initial student setup
+│   ├── classroom/[classId]/      # Classroom session
+│   ├── teach/                    # Teaching module
+│   │   └── [classId]/[subjectId]/[chapterId]/[topicId]/page.tsx
+│   ├── training/                 # Teacher training
+│   │   └── [courseId]/[chapterId]/[topicId]/page.tsx
+│   ├── reports/page.tsx          # Reports & analytics
+│   ├── profile/page.tsx          # Teacher profile
+│   ├── ai/page.tsx               # Standalone AI tools
+│   ├── community/page.tsx        # Teacher community
+│   │
+│   └── api/                      # Backend API routes
+│
+├── components/                   # REUSABLE UI COMPONENTS
+│   ├── index.ts                  # Barrel exports
+│   ├── BottomNav.tsx             # Bottom navigation bar
+│   ├── InteractiveQuiz.tsx       # Quiz display & submission
+│   ├── HLSVideoPlayer.tsx        # Video player with HLS
+│   ├── LoadingSpinner.tsx        # Loading indicator
+│   ├── Skeleton.tsx              # Skeleton loaders
+│   ├── Toast.tsx                 # Toast notifications
+│   ├── ErrorBoundary.tsx         # Error handling wrapper
+│   └── ...more
+│
+├── hooks/                        # CUSTOM REACT HOOKS
+│   ├── useAuth.ts                # Authentication hook
+│   ├── useSummary.ts             # AI summary hook
+│   └── useChromecast.ts          # Chromecast integration
+│
+├── lib/                          # UTILITIES & DATA LAYER
+│   ├── auth.ts                   # Authentication functions
+│   ├── data.ts                   # Data models, constants
+│   ├── supabase.ts               # Supabase client
+│   ├── content.ts                # Content fetching with cache
+│   └── ...more
+│
+└── middleware.ts                 # Security headers
+    </div>
+
+    <!-- Section 3: Component Architecture -->
+    <h2>3. Component Architecture</h2>
+
+    <div class="diagram-container">
+        <div class="diagram-title">Component Hierarchy Diagram</div>
+        <div class="mermaid">
+graph TD
+    A[layout.tsx] --> B[Providers.tsx]
+    B --> C[ErrorBoundary.tsx]
+    C --> D[Page Components]
+    D --> E[BottomNav.tsx]
+
+    D --> F[Shared Components]
+    F --> G[LoadingSpinner]
+    F --> H[Toast]
+    F --> I[Skeleton]
+    F --> J[ConfirmDialog]
+
+    D --> K[Feature Components]
+    K --> L[InteractiveQuiz]
+    K --> M[HLSVideoPlayer]
+    K --> N[QuizConfigModal]
+    K --> O[KhataOCRModal]
+
+    style A fill:#354894,color:#fff
+    style B fill:#cf278d,color:#fff
+    style C fill:#cf278d,color:#fff
+    style D fill:#10b981,color:#fff
+        </div>
+    </div>
+
+    <h3>Component Reference Table</h3>
+    <table>
+        <tr>
+            <th>Component</th>
+            <th>File</th>
+            <th>Purpose</th>
+        </tr>
+        <tr>
+            <td><code>BottomNav</code></td>
+            <td>BottomNav.tsx</td>
+            <td>Navigation bar (hidden on login, classroom, teach pages)</td>
+        </tr>
+        <tr>
+            <td><code>LoadingSpinner</code></td>
+            <td>LoadingSpinner.tsx</td>
+            <td>Loading indicator with size, fullScreen, message props</td>
+        </tr>
+        <tr>
+            <td><code>InteractiveQuiz</code></td>
+            <td>InteractiveQuiz.tsx</td>
+            <td>Quiz display & answer collection</td>
+        </tr>
+        <tr>
+            <td><code>HLSVideoPlayer</code></td>
+            <td>HLSVideoPlayer.tsx</td>
+            <td>Video player with HLS streaming support</td>
+        </tr>
+        <tr>
+            <td><code>Toast</code></td>
+            <td>Toast.tsx</td>
+            <td>Notifications (used with useToast hook)</td>
+        </tr>
+        <tr>
+            <td><code>QuizConfigModal</code></td>
+            <td>QuizConfigModal.tsx</td>
+            <td>Quiz settings (count, difficulty)</td>
+        </tr>
+        <tr>
+            <td><code>KhataOCRModal</code></td>
+            <td>KhataOCRModal.tsx</td>
+            <td>OCR marks extraction wizard</td>
+        </tr>
+    </table>
+
+    <h3>LoadingSpinner Component Example</h3>
+    <pre><code><span class="keyword">interface</span> LoadingSpinnerProps {
+  size?: <span class="string">"sm"</span> | <span class="string">"md"</span> | <span class="string">"lg"</span>;      <span class="comment">// Spinner size</span>
+  fullScreen?: <span class="keyword">boolean</span>;           <span class="comment">// Cover entire screen</span>
+  message?: <span class="keyword">string</span>;               <span class="comment">// Optional loading message</span>
+}
+
+<span class="keyword">export function</span> <span class="function">LoadingSpinner</span>({ size = <span class="string">"md"</span>, fullScreen = <span class="keyword">false</span>, message }) {
+  <span class="keyword">const</span> sizeClasses = {
+    sm: <span class="string">"w-5 h-5"</span>,
+    md: <span class="string">"w-8 h-8"</span>,
+    lg: <span class="string">"w-12 h-12"</span>,
+  };
+
+  <span class="keyword">return</span> (
+    &lt;div className={`${sizeClasses[size]} animate-spin rounded-full
+      border-4 border-gray-200 border-t-pink-500`} /&gt;
+  );
+}</code></pre>
+
+    <!-- Section 4: Custom Hooks -->
+    <h2>4. Custom Hooks</h2>
+
+    <h3>4.1 useAuth Hook</h3>
+    <p><strong>File:</strong> <code>src/hooks/useAuth.ts</code></p>
+    <p><strong>Purpose:</strong> Manages authentication state and provides user/profile data</p>
+
+    <pre><code><span class="keyword">import</span> { useState, useEffect } <span class="keyword">from</span> <span class="string">"react"</span>;
+<span class="keyword">import</span> { useRouter } <span class="keyword">from</span> <span class="string">"next/navigation"</span>;
+<span class="keyword">import</span> { getCurrentUser, getProfileByUserId } <span class="keyword">from</span> <span class="string">"@/lib/auth"</span>;
+
+<span class="keyword">export function</span> <span class="function">useAuth</span>() {
+  <span class="keyword">const</span> router = useRouter();
+  <span class="keyword">const</span> [user, setUser] = useState(null);
+  <span class="keyword">const</span> [profile, setProfile] = useState(null);
+  <span class="keyword">const</span> [isLoading, setIsLoading] = useState(<span class="keyword">true</span>);
+
+  useEffect(() => {
+    <span class="keyword">const</span> currentUser = getCurrentUser();
+
+    <span class="keyword">if</span> (!currentUser) {
+      router.push(<span class="string">"/"</span>);  <span class="comment">// Redirect to login</span>
+      <span class="keyword">return</span>;
+    }
+
+    <span class="keyword">if</span> (!currentUser.onboardingCompleted) {
+      router.push(<span class="string">"/onboarding"</span>);
+      <span class="keyword">return</span>;
+    }
+
+    setUser(currentUser);
+    setProfile(getProfileByUserId(currentUser.id));
+    setIsLoading(<span class="keyword">false</span>);
+  }, [router]);
+
+  <span class="keyword">return</span> { user, profile, isLoading };
+}</code></pre>
+
+    <h3>Usage in Pages:</h3>
+    <pre><code><span class="string">"use client"</span>;
+<span class="keyword">import</span> { useAuth } <span class="keyword">from</span> <span class="string">"@/hooks"</span>;
+<span class="keyword">import</span> { LoadingSpinner } <span class="keyword">from</span> <span class="string">"@/components"</span>;
+
+<span class="keyword">export default function</span> <span class="function">DashboardPage</span>() {
+  <span class="keyword">const</span> { user, profile, isLoading } = useAuth();
+
+  <span class="keyword">if</span> (isLoading) {
+    <span class="keyword">return</span> &lt;LoadingSpinner fullScreen /&gt;;
+  }
+
+  <span class="keyword">return</span> (
+    &lt;div&gt;
+      &lt;h1&gt;Welcome, {user?.name}&lt;/h1&gt;
+      &lt;p&gt;School: {profile?.schoolName}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+
+    <!-- Section 5: State Management -->
+    <h2>5. State Management</h2>
+
+    <h3>5.1 localStorage Keys</h3>
+    <p>All user data is stored in browser localStorage:</p>
+
+    <table>
+        <tr>
+            <th>Key</th>
+            <th>Type</th>
+            <th>Purpose</th>
+        </tr>
+        <tr>
+            <td><code>shikho_teachers_users</code></td>
+            <td>User[]</td>
+            <td>All registered users</td>
+        </tr>
+        <tr>
+            <td><code>shikho_current_user</code></td>
+            <td>SessionUser</td>
+            <td>Current session (NO password)</td>
+        </tr>
+        <tr>
+            <td><code>shikho_teacher_profiles</code></td>
+            <td>TeacherProfile[]</td>
+            <td>Teacher profiles</td>
+        </tr>
+        <tr>
+            <td><code>shikho_class_students</code></td>
+            <td>ClassStudents[]</td>
+            <td>Students by class</td>
+        </tr>
+        <tr>
+            <td><code>shikho_student_marks</code></td>
+            <td>StudentMark[]</td>
+            <td>Student marks</td>
+        </tr>
+        <tr>
+            <td><code>shikho_attendance</code></td>
+            <td>AttendanceRecord[]</td>
+            <td>Attendance records</td>
+        </tr>
+        <tr>
+            <td><code>shikho_training_progress</code></td>
+            <td>TeacherTrainingProgress[]</td>
+            <td>Training completion</td>
+        </tr>
+    </table>
+
+    <h3>5.2 Custom Events for Real-time Updates</h3>
+    <pre><code><span class="comment">// Dispatching Events (in data.ts):</span>
+<span class="keyword">export const</span> <span class="function">recordActivity</span> = (teacherId: string): void =&gt; {
+  <span class="comment">// ... save activity to localStorage ...</span>
+
+  <span class="comment">// Dispatch custom event for real-time UI updates</span>
+  window.dispatchEvent(<span class="keyword">new</span> CustomEvent(<span class="string">'activityUpdated'</span>, {
+    detail: { teacherId }
+  }));
+};
+
+<span class="comment">// Listening to Events (in Dashboard):</span>
+useEffect(() =&gt; {
+  <span class="keyword">const</span> handleActivityUpdate = (event) =&gt; {
+    <span class="keyword">if</span> (event.detail?.teacherId === user.id) {
+      setStreakDays(getActivityStreakDays(user.id));
+    }
+  };
+
+  window.addEventListener(<span class="string">'activityUpdated'</span>, handleActivityUpdate);
+  <span class="keyword">return</span> () =&gt; window.removeEventListener(<span class="string">'activityUpdated'</span>, handleActivityUpdate);
+}, [user]);</code></pre>
+
+    <!-- Section 6: Page Guide -->
+    <h2>6. Page-by-Page Guide</h2>
+
+    <h3>6.1 Login Page (<code>/</code>)</h3>
+    <table>
+        <tr><th>Aspect</th><th>Details</th></tr>
+        <tr><td><strong>Purpose</strong></td><td>User login and registration</td></tr>
+        <tr><td><strong>Data Read</strong></td><td><code>getCurrentUser()</code> to check existing session</td></tr>
+        <tr><td><strong>Data Written</strong></td><td><code>registerUser()</code>, <code>setCurrentUser()</code></td></tr>
+        <tr><td><strong>API Calls</strong></td><td>None (localStorage only)</td></tr>
+    </table>
+
+    <h3>6.2 Dashboard Page (<code>/dashboard</code>)</h3>
+    <table>
+        <tr><th>Aspect</th><th>Details</th></tr>
+        <tr><td><strong>Purpose</strong></td><td>Main home screen with class cards and stats</td></tr>
+        <tr><td><strong>Data Read</strong></td><td><code>getCurrentUser()</code>, <code>getProfileByUserId()</code>, <code>getStudentsForClass()</code></td></tr>
+        <tr><td><strong>Data Written</strong></td><td>None</td></tr>
+        <tr><td><strong>Components</strong></td><td><code>BottomNav</code>, <code>LoadingSpinner</code></td></tr>
+    </table>
+
+    <h3>6.3 Teaching Page (<code>/teach/[classId]/[subjectId]/[chapterId]/[topicId]</code>)</h3>
+    <table>
+        <tr><th>Aspect</th><th>Details</th></tr>
+        <tr><td><strong>Purpose</strong></td><td>Content delivery with AI tools</td></tr>
+        <tr><td><strong>Data Read</strong></td><td><code>getCachedChapters()</code> from Supabase</td></tr>
+        <tr><td><strong>Data Written</strong></td><td><code>saveQuiz()</code>, <code>saveQuizSession()</code>, <code>trackAIToolUsage()</code></td></tr>
+        <tr><td><strong>API Calls</strong></td><td><code>POST /api/generate-quiz</code>, <code>POST /api/ask</code>, <code>POST /api/generate-summary</code></td></tr>
+        <tr><td><strong>Components</strong></td><td><code>HLSVideoPlayer</code>, <code>InteractiveQuiz</code>, <code>QuizConfigModal</code></td></tr>
+    </table>
+
+    <!-- Section 7: API Consumption -->
+    <h2>7. API Consumption Patterns</h2>
+
+    <h3>7.1 Standard POST Request</h3>
+    <pre><code><span class="keyword">const</span> <span class="function">generateQuiz</span> = <span class="keyword">async</span> () =&gt; {
+  setIsLoading(<span class="keyword">true</span>);
+
+  <span class="keyword">try</span> {
+    <span class="keyword">const</span> response = <span class="keyword">await</span> fetch(<span class="string">'/api/generate-quiz'</span>, {
+      method: <span class="string">'POST'</span>,
+      headers: { <span class="string">'Content-Type'</span>: <span class="string">'application/json'</span> },
+      body: JSON.stringify({
+        topicId: topic.id,
+        topicName: topic.name,
+        questionCount: 5,
+        difficulty: <span class="string">'medium'</span>,
+      }),
+    });
+
+    <span class="keyword">if</span> (!response.ok) {
+      <span class="keyword">if</span> (response.status === 429) {
+        <span class="keyword">throw new</span> Error(<span class="string">'Too many requests. Please wait.'</span>);
+      }
+      <span class="keyword">throw new</span> Error(<span class="string">'Failed to generate quiz'</span>);
+    }
+
+    <span class="keyword">const</span> data = <span class="keyword">await</span> response.json();
+    setQuestions(data.questions);
+  } <span class="keyword">catch</span> (error) {
+    showToast(<span class="string">'error'</span>, error.message);
+  } <span class="keyword">finally</span> {
+    setIsLoading(<span class="keyword">false</span>);
+  }
+};</code></pre>
+
+    <h3>7.2 Streaming Response (AI Chat)</h3>
+    <pre><code><span class="keyword">const</span> <span class="function">askAI</span> = <span class="keyword">async</span> (question: string) =&gt; {
+  setIsStreaming(<span class="keyword">true</span>);
+  setResponse(<span class="string">''</span>);
+
+  <span class="keyword">const</span> res = <span class="keyword">await</span> fetch(<span class="string">'/api/ask'</span>, {
+    method: <span class="string">'POST'</span>,
+    headers: { <span class="string">'Content-Type'</span>: <span class="string">'application/json'</span> },
+    body: JSON.stringify({ question, topicName, chatHistory }),
+  });
+
+  <span class="comment">// Get the reader for streaming</span>
+  <span class="keyword">const</span> reader = res.body.getReader();
+  <span class="keyword">const</span> decoder = <span class="keyword">new</span> TextDecoder();
+
+  <span class="comment">// Read stream chunks</span>
+  <span class="keyword">while</span> (<span class="keyword">true</span>) {
+    <span class="keyword">const</span> { done, value } = <span class="keyword">await</span> reader.read();
+    <span class="keyword">if</span> (done) <span class="keyword">break</span>;
+
+    <span class="keyword">const</span> chunk = decoder.decode(value);
+    setResponse(prev =&gt; prev + chunk);  <span class="comment">// Append to display</span>
+  }
+
+  setIsStreaming(<span class="keyword">false</span>);
+};</code></pre>
+
+    <!-- Section 8: UI/UX Guidelines -->
+    <h2>8. UI/UX Guidelines</h2>
+
+    <h3>8.1 Brand Colors</h3>
+    <table>
+        <tr>
+            <th>Variable</th>
+            <th>Color</th>
+            <th>Usage</th>
+        </tr>
+        <tr>
+            <td><code>--brand-blue</code></td>
+            <td style="background:#354894;color:white;padding:5px 15px">#354894</td>
+            <td>Primary brand color, headers</td>
+        </tr>
+        <tr>
+            <td><code>--brand-pink</code></td>
+            <td style="background:#cf278d;color:white;padding:5px 15px">#cf278d</td>
+            <td>Shikho pink, accents</td>
+        </tr>
+        <tr>
+            <td><code>--brand-yellow</code></td>
+            <td style="background:#efad1e;color:black;padding:5px 15px">#efad1e</td>
+            <td>Highlights, warnings</td>
+        </tr>
+        <tr>
+            <td><code>--brand-red</code></td>
+            <td style="background:#ee3d5e;color:white;padding:5px 15px">#ee3d5e</td>
+            <td>Errors, alerts</td>
+        </tr>
+    </table>
+
+    <h3>8.2 Common UI Patterns</h3>
+    <pre><code><span class="comment">// Card</span>
+className=<span class="string">"bg-white rounded-2xl shadow-md p-5"</span>
+
+<span class="comment">// Primary Button</span>
+className=<span class="string">"bg-gradient-to-r from-pink-500 to-blue-600 text-white py-3 px-6 rounded-xl font-medium"</span>
+
+<span class="comment">// Input Field</span>
+className=<span class="string">"w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-pink-500"</span></code></pre>
+
+    <!-- Section 9: Frontend-Backend Connection -->
+    <h2>9. Frontend-Backend Connection</h2>
+
+    <div class="diagram-container">
+        <div class="diagram-title">Frontend-Backend Architecture</div>
+        <div class="mermaid">
+flowchart LR
+    subgraph Frontend
+        A[React Pages] --> B[Custom Hooks]
+        B --> C[localStorage]
+        A --> D[fetch API]
+    end
+
+    subgraph Backend
+        D --> E[API Routes]
+        E --> F[Supabase]
+        E --> G[Gemini AI]
+    end
+
+    F --> H[(PostgreSQL)]
+    F --> I[(Storage)]
+
+    style A fill:#10b981,color:#fff
+    style E fill:#354894,color:#fff
+    style F fill:#3ECF8E,color:#fff
+    style G fill:#4285F4,color:#fff
+        </div>
+    </div>
+
+    <h3>API Contract Summary</h3>
+    <table>
+        <tr>
+            <th>Endpoint</th>
+            <th>Method</th>
+            <th>Purpose</th>
+            <th>Response</th>
+        </tr>
+        <tr>
+            <td><code>/api/generate-quiz</code></td>
+            <td>POST</td>
+            <td>Generate MCQs</td>
+            <td>JSON</td>
+        </tr>
+        <tr>
+            <td><code>/api/ask</code></td>
+            <td>POST</td>
+            <td>AI Q&A</td>
+            <td>Streaming text</td>
+        </tr>
+        <tr>
+            <td><code>/api/generate-summary</code></td>
+            <td>POST</td>
+            <td>Topic summary</td>
+            <td>JSON</td>
+        </tr>
+        <tr>
+            <td><code>/api/generate-lesson-plan</code></td>
+            <td>POST</td>
+            <td>Lesson plan</td>
+            <td>JSON</td>
+        </tr>
+        <tr>
+            <td><code>/api/extract-khata-marks</code></td>
+            <td>POST</td>
+            <td>OCR marks</td>
+            <td>JSON</td>
+        </tr>
+        <tr>
+            <td><code>/api/proxy</code></td>
+            <td>GET</td>
+            <td>Video proxy</td>
+            <td>Proxied content</td>
+        </tr>
+    </table>
+
+    <!-- Section 10: Flowcharts -->
+    <h2 class="page-break">10. Flowcharts & Diagrams</h2>
+
+    <div class="diagram-container">
+        <div class="diagram-title">10.1 User Registration & Login Flow</div>
+        <div class="mermaid">
+flowchart TD
+    A[User Opens App] --> B{Has Session?}
+    B -->|Yes| C{Onboarding Done?}
+    B -->|No| D[Show Login Page]
+
+    C -->|No| E[Redirect: /onboarding]
+    C -->|Yes| F{Is New User?}
+
+    F -->|Yes| G[Redirect: /students/setup]
+    F -->|No| H[Redirect: /dashboard]
+
+    D --> I{Login or Register?}
+
+    I -->|Register| J[Enter: Name, Email, Password]
+    J --> K[registerUser]
+    K --> L{Email Exists?}
+    L -->|Yes| M[Show Error]
+    L -->|No| N[Hash Password PBKDF2]
+    N --> O[Save to localStorage]
+    O --> P[setCurrentUser]
+    P --> E
+
+    I -->|Login| Q[Enter: Email, Password]
+    Q --> R[loginUser]
+    R --> S{User Found?}
+    S -->|No| M
+    S -->|Yes| T[verifyPassword]
+    T --> U{Password Valid?}
+    U -->|No| M
+    U -->|Yes| P
+
+    style A fill:#354894,color:#fff
+    style H fill:#10b981,color:#fff
+    style M fill:#ee3d5e,color:#fff
+        </div>
+    </div>
+
+    <div class="diagram-container">
+        <div class="diagram-title">10.2 Dashboard Data Loading Flow</div>
+        <div class="mermaid">
+flowchart TD
+    A[Dashboard Mount] --> B[getCurrentUser]
+    B --> C{User Exists?}
+
+    C -->|No| D[Redirect: /login]
+    C -->|Yes| E[getProfileByUserId]
+
+    E --> F[Extract Classes Array]
+    F --> G[For Each Class]
+
+    G --> H[getStudentsForClass]
+    G --> I[getTodayStats]
+
+    H --> J[Student Count]
+    I --> K["Today's Attendance/Quiz"]
+
+    J --> L[Render Class Cards]
+    K --> L
+
+    A --> M[getActivityStreakDays]
+    A --> N[getAIToolUsageCount]
+
+    M --> O[Render Stats Section]
+    N --> O
+
+    style A fill:#354894,color:#fff
+    style L fill:#10b981,color:#fff
+    style O fill:#cf278d,color:#fff
+        </div>
+    </div>
+
+    <div class="diagram-container">
+        <div class="diagram-title">10.3 Teaching Session Flow</div>
+        <div class="mermaid">
+flowchart TD
+    A[Teacher Opens Topic] --> B[getCachedChapters]
+    B --> C[Find Topic by ID]
+    C --> D{Select Tab}
+
+    D -->|Textbook| E[Load Images from Supabase]
+    E --> F[Display Page Navigator]
+
+    D -->|Video| G[Get HLS Video URL]
+    G --> H[HLSVideoPlayer Component]
+
+    D -->|AI Chat| I[Show Chat Interface]
+    I --> J[User Asks Question]
+    J --> K[POST /api/ask]
+    K --> L[Stream Response]
+    L --> M[Display Character by Character]
+
+    A --> N[AI Toolbar]
+    N --> O[Quiz Button]
+    N --> P[Summary Button]
+    N --> Q[Lesson Plan Button]
+
+    O --> R[QuizConfigModal]
+    R --> S[POST /api/generate-quiz]
+    S --> T[InteractiveQuiz Component]
+    T --> U[Students Answer]
+    U --> V[Save Results to localStorage]
+
+    style A fill:#354894,color:#fff
+    style F fill:#10b981,color:#fff
+    style M fill:#cf278d,color:#fff
+    style V fill:#10b981,color:#fff
+        </div>
+    </div>
+
+    <div class="diagram-container">
+        <div class="diagram-title">10.4 Quiz Generation & Submission Flow</div>
+        <div class="mermaid">
+flowchart TD
+    A[Teacher Clicks Generate Quiz] --> B[Open Config Modal]
+    B --> C[Select: 3/5/7/10 Questions]
+    B --> D[Select: Easy/Medium/Hard]
+
+    C --> E[Submit]
+    D --> E
+
+    E --> F[POST /api/generate-quiz]
+    F --> G{Rate Limited?}
+    G -->|Yes| H[Show Wait Message]
+    G -->|No| I[Fetch Textbook Images]
+    I --> J[Send to Gemini AI]
+    J --> K[Parse JSON Response]
+    K --> L[Return Questions]
+
+    L --> M[Display InteractiveQuiz]
+    M --> N[For Each Student]
+    N --> O[Show Question]
+    O --> P[Record Answer]
+    P --> Q{More Questions?}
+    Q -->|Yes| O
+    Q -->|No| R[Calculate Score]
+    R --> S[Normalize to Max 10/20]
+    S --> T[updateQuizMarks]
+    T --> U[saveQuizSession]
+    U --> V[Show Results]
+
+    style A fill:#354894,color:#fff
+    style H fill:#ee3d5e,color:#fff
+    style V fill:#10b981,color:#fff
+        </div>
+    </div>
+
+    <div class="diagram-container">
+        <div class="diagram-title">10.5 Training Progress Unlock Logic</div>
+        <div class="mermaid">
+flowchart TD
+    A[Teacher Opens Training Topic] --> B[isTopicUnlocked?]
+    B --> C{First Topic?}
+
+    C -->|Yes| D[Always Unlocked]
+    C -->|No| E[Check Previous Topic]
+
+    E --> F[isTrainingTopicCompleted?]
+    F --> G{Previous Completed?}
+
+    G -->|No| H[Show Lock Icon]
+    H --> I[Disable Access]
+
+    G -->|Yes| D
+    D --> J[Allow Access]
+    J --> K[Show Content]
+    K --> L[Complete Quiz]
+    L --> M{Score >= 80%?}
+
+    M -->|No| N[recordFailedQuizAttempt]
+    N --> O[Allow Retry]
+    O --> L
+
+    M -->|Yes| P[completeTrainingTopic]
+    P --> Q[Unlock Next Topic]
+    Q --> R[recordActivity]
+    R --> S["Dispatch: activityUpdated"]
+
+    style A fill:#354894,color:#fff
+    style I fill:#ee3d5e,color:#fff
+    style S fill:#10b981,color:#fff
+        </div>
+    </div>
+
+    <div class="diagram-container">
+        <div class="diagram-title">10.6 Streaming AI Response (Sequence Diagram)</div>
+        <div class="mermaid">
+sequenceDiagram
+    participant U as User
+    participant F as Frontend
+    participant A as /api/ask
+    participant G as Gemini AI
+
+    U->>F: Types question
+    F->>A: POST /api/ask
+
+    A->>A: Check rate limit
+    A->>A: Validate input
+    A->>A: Fetch textbook images
+
+    A->>G: generateContent(images + prompt)
+    G-->>A: Response text
+
+    A->>A: createStreamingResponse
+
+    loop For each character
+        A-->>F: chunk (1-3 chars)
+        F->>F: Append to display
+    end
+
+    F->>U: Complete response visible
+    F->>F: Add to chatHistory
+        </div>
+    </div>
+
+    <h2>Quick Reference</h2>
+
+    <h3>Import Patterns</h3>
+    <pre><code><span class="comment">// Components (from barrel export)</span>
+<span class="keyword">import</span> { LoadingSpinner, Toast, Skeleton } <span class="keyword">from</span> <span class="string">"@/components"</span>;
+
+<span class="comment">// Hooks</span>
+<span class="keyword">import</span> { useAuth } <span class="keyword">from</span> <span class="string">"@/hooks"</span>;
+
+<span class="comment">// Auth functions</span>
+<span class="keyword">import</span> { getCurrentUser, getProfileByUserId, logoutUser } <span class="keyword">from</span> <span class="string">"@/lib/auth"</span>;
+
+<span class="comment">// Data functions</span>
+<span class="keyword">import</span> { getStudentsForClass, saveQuiz } <span class="keyword">from</span> <span class="string">"@/lib/data"</span>;
+
+<span class="comment">// Content (Supabase)</span>
+<span class="keyword">import</span> { getCachedChapters, getCachedTrainingCourses } <span class="keyword">from</span> <span class="string">"@/lib/content"</span>;</code></pre>
+
+    <div class="highlight-box">
+        <strong>For backend documentation, see:</strong> BACKEND_TEAM_DOCUMENTATION.html
+    </div>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis'
+            },
+            sequence: {
+                useMaxWidth: true,
+                showSequenceNumbers: false
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadupath AI Shohopathi - Backend Team Documentation</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: #fff;
+        }
+
+        h1 {
+            color: #354894;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            border-bottom: 4px solid #cf278d;
+            padding-bottom: 15px;
+        }
+
+        h2 {
+            color: #354894;
+            font-size: 1.8em;
+            margin-top: 50px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        h3 {
+            color: #1f2937;
+            font-size: 1.4em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+
+        h4 {
+            color: #374151;
+            font-size: 1.1em;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        p {
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            color: #6b7280;
+            font-size: 1.1em;
+            margin-bottom: 30px;
+        }
+
+        .meta-info {
+            background: #f3f4f6;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .meta-info span {
+            margin-right: 30px;
+            color: #4b5563;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+
+        th, td {
+            border: 1px solid #d1d5db;
+            padding: 12px 15px;
+            text-align: left;
+        }
+
+        th {
+            background: #354894;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) {
+            background: #f9fafb;
+        }
+
+        tr:hover {
+            background: #f3f4f6;
+        }
+
+        code {
+            background: #f3f4f6;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+            color: #e11d48;
+        }
+
+        pre {
+            background: #1f2937;
+            color: #f9fafb;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+        }
+
+        .diagram-container {
+            background: #fefefe;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 30px;
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .diagram-title {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+
+        .mermaid {
+            margin: 20px auto;
+        }
+
+        ul, ol {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #fdf2f8 0%, #ede9fe 100%);
+            border-left: 4px solid #cf278d;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .info-box {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .warning-box {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .toc {
+            background: #f8fafc;
+            padding: 25px 30px;
+            border-radius: 12px;
+            margin: 30px 0;
+        }
+
+        .toc h3 {
+            margin-top: 0;
+            color: #354894;
+        }
+
+        .toc ol {
+            columns: 2;
+            column-gap: 40px;
+        }
+
+        .page-break {
+            page-break-before: always;
+        }
+
+        @media print {
+            body {
+                padding: 20px;
+            }
+
+            .diagram-container {
+                page-break-inside: avoid;
+            }
+
+            h2 {
+                page-break-after: avoid;
+            }
+
+            pre {
+                white-space: pre-wrap;
+                word-wrap: break-word;
+            }
+        }
+
+        .endpoint-card {
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 25px 0;
+        }
+
+        .endpoint-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .method-badge {
+            background: #10b981;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85em;
+        }
+
+        .method-badge.get {
+            background: #3b82f6;
+        }
+
+        .endpoint-path {
+            font-family: monospace;
+            font-size: 1.1em;
+            color: #1f2937;
+        }
+
+        .keyword {
+            color: #c084fc;
+        }
+
+        .string {
+            color: #fbbf24;
+        }
+
+        .comment {
+            color: #6b7280;
+        }
+
+        .function {
+            color: #60a5fa;
+        }
+
+        .sql-keyword {
+            color: #f472b6;
+            text-transform: uppercase;
+        }
+
+        .sql-type {
+            color: #34d399;
+        }
+    </style>
+</head>
+<body>
+    <h1>Jadupath AI Shohopathi</h1>
+    <p class="subtitle">Backend Team Documentation</p>
+
+    <div class="meta-info">
+        <span><strong>For:</strong> Backend Developers</span>
+        <span><strong>Version:</strong> 2.0</span>
+        <span><strong>Last Updated:</strong> February 2025</span>
+    </div>
+
+    <div class="toc">
+        <h3>Table of Contents</h3>
+        <ol>
+            <li>Architecture Overview</li>
+            <li>Environment Setup</li>
+            <li>Database Schema</li>
+            <li>API Endpoints Reference</li>
+            <li>Supabase Integration</li>
+            <li>AI Integration (Google Gemini)</li>
+            <li>Security Utilities</li>
+            <li>Backend-Frontend Connection</li>
+            <li>Flowcharts & Diagrams</li>
+        </ol>
+    </div>
+
+    <!-- Section 1: Architecture Overview -->
+    <h2>1. Architecture Overview</h2>
+
+    <div class="diagram-container">
+        <div class="diagram-title">System Architecture</div>
+        <div class="mermaid">
+flowchart TB
+    subgraph Client
+        A[React Frontend]
+    end
+
+    subgraph NextJS["Next.js Server"]
+        B[API Routes]
+        C[Middleware]
+    end
+
+    subgraph External["External Services"]
+        D[(Supabase PostgreSQL)]
+        E[(Supabase Storage)]
+        F[Google Gemini AI]
+    end
+
+    A -->|HTTP/HTTPS| B
+    B --> C
+    B --> D
+    B --> E
+    B --> F
+
+    D -->|Chapters, Topics| B
+    E -->|Textbook Images| B
+    F -->|AI Responses| B
+
+    style A fill:#10b981,color:#fff
+    style B fill:#354894,color:#fff
+    style D fill:#3ECF8E,color:#fff
+    style E fill:#3ECF8E,color:#fff
+    style F fill:#4285F4,color:#fff
+        </div>
+    </div>
+
+    <h3>Technology Stack</h3>
+    <table>
+        <tr>
+            <th>Component</th>
+            <th>Technology</th>
+            <th>Purpose</th>
+        </tr>
+        <tr>
+            <td><strong>Runtime</strong></td>
+            <td>Next.js 16.1.4</td>
+            <td>Serverless API routes</td>
+        </tr>
+        <tr>
+            <td><strong>Language</strong></td>
+            <td>TypeScript</td>
+            <td>Type safety</td>
+        </tr>
+        <tr>
+            <td><strong>Database</strong></td>
+            <td>Supabase (PostgreSQL)</td>
+            <td>Content storage</td>
+        </tr>
+        <tr>
+            <td><strong>File Storage</strong></td>
+            <td>Supabase Storage</td>
+            <td>Textbook/training images</td>
+        </tr>
+        <tr>
+            <td><strong>AI</strong></td>
+            <td>Google Gemini Pro Vision</td>
+            <td>Quiz, summary, Q&A</td>
+        </tr>
+        <tr>
+            <td><strong>Deployment</strong></td>
+            <td>Vercel</td>
+            <td>Serverless hosting</td>
+        </tr>
+    </table>
+
+    <h3>API Routes Location</h3>
+    <pre><code>src/app/api/
+├── generate-quiz/route.ts      <span class="comment"># Quiz generation</span>
+├── ask/route.ts                <span class="comment"># AI Q&A (streaming)</span>
+├── generate-summary/route.ts   <span class="comment"># Topic summaries</span>
+├── generate-lesson-plan/route.ts
+├── extract-students/route.ts   <span class="comment"># OCR student list</span>
+├── extract-khata-marks/route.ts <span class="comment"># OCR marks</span>
+├── portal-guide/route.ts       <span class="comment"># Platform help</span>
+└── proxy/route.ts              <span class="comment"># HLS video proxy</span></code></pre>
+
+    <!-- Section 2: Environment Setup -->
+    <h2>2. Environment Setup</h2>
+
+    <h3>Required Environment Variables</h3>
+    <p>Create <code>.env.local</code> in project root:</p>
+
+    <pre><code><span class="comment"># Google Gemini AI</span>
+GEMINI_API_KEY=AIza...                    <span class="comment"># Required for AI features</span>
+
+<span class="comment"># Supabase Database</span>
+NEXT_PUBLIC_SUPABASE_URL=https://xxx.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
+SUPABASE_SERVICE_ROLE_KEY=eyJ...          <span class="comment"># For server-side operations</span>
+
+<span class="comment"># Application</span>
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+NEXT_PUBLIC_ENABLE_AI=true
+NEXT_PUBLIC_ENABLE_CHROMECAST=true</code></pre>
+
+    <h3>API Key Validation</h3>
+    <pre><code><span class="comment">/**
+ * Validate Gemini API key format
+ * Gemini keys start with "AIza" and are 39-45 characters
+ */</span>
+<span class="keyword">export function</span> <span class="function">isValidGeminiApiKey</span>(apiKey: string | undefined): boolean {
+  <span class="keyword">if</span> (!apiKey) <span class="keyword">return false</span>;
+
+  <span class="comment">// Must start with "AIza"</span>
+  <span class="keyword">if</span> (!apiKey.startsWith(<span class="string">'AIza'</span>)) <span class="keyword">return false</span>;
+
+  <span class="comment">// Length check</span>
+  <span class="keyword">if</span> (apiKey.length < 35 || apiKey.length > 45) <span class="keyword">return false</span>;
+
+  <span class="comment">// Only alphanumeric, dashes, underscores</span>
+  <span class="keyword">if</span> (!/^[A-Za-z0-9_-]+$/.test(apiKey)) <span class="keyword">return false</span>;
+
+  <span class="keyword">return true</span>;
+}</code></pre>
+
+    <!-- Section 3: Database Schema -->
+    <h2 class="page-break">3. Database Schema</h2>
+
+    <div class="diagram-container">
+        <div class="diagram-title">Entity Relationship Diagram</div>
+        <div class="mermaid">
+erDiagram
+    SUBJECTS ||--o{ CHAPTERS : contains
+    CHAPTERS ||--o{ TOPICS : contains
+
+    TRAINING_COURSES ||--o{ TRAINING_CHAPTERS : contains
+    TRAINING_CHAPTERS ||--o{ TRAINING_TOPICS : contains
+
+    USERS ||--o{ TEACHER_PROFILES : has
+    USERS ||--o{ STUDENTS : manages
+    USERS ||--o{ ATTENDANCE : records
+    USERS ||--o{ STUDENT_MARKS : assigns
+    USERS ||--o{ QUIZ_SESSIONS : conducts
+    USERS ||--o{ TEACHER_TRAINING_PROGRESS : tracks
+
+    STUDENTS ||--o{ ATTENDANCE : has
+    STUDENTS ||--o{ STUDENT_MARKS : has
+
+    SUBJECTS {
+        text id PK
+        text name
+        text icon
+        text color
+    }
+
+    CHAPTERS {
+        text id PK
+        text class_id
+        text subject_id FK
+        text name
+        int display_order
+    }
+
+    TOPICS {
+        text id PK
+        text chapter_id FK
+        text name
+        int pdf_start_page
+        int pdf_end_page
+        text video_url
+    }
+
+    USERS {
+        text id PK
+        text email UK
+        text password_hash
+        text name
+        text teaching_type
+    }
+
+    STUDENTS {
+        text id PK
+        text teacher_id FK
+        text class_id
+        text name
+        text roll_number
+    }
+        </div>
+    </div>
+
+    <h3>Table Definitions</h3>
+
+    <h4>subjects</h4>
+    <pre><code><span class="sql-keyword">CREATE TABLE</span> subjects (
+  id <span class="sql-type">TEXT PRIMARY KEY</span>,                    <span class="comment">-- 'bangla', 'math', etc.</span>
+  name <span class="sql-type">TEXT NOT NULL</span>,                     <span class="comment">-- Bengali name</span>
+  icon <span class="sql-type">TEXT NOT NULL</span>,                     <span class="comment">-- Emoji</span>
+  color <span class="sql-type">TEXT NOT NULL</span>,                    <span class="comment">-- Tailwind gradient</span>
+  bg_color <span class="sql-type">TEXT NOT NULL</span>,
+  text_color <span class="sql-type">TEXT NOT NULL</span>,
+  created_at <span class="sql-type">TIMESTAMP WITH TIME ZONE DEFAULT NOW()</span>
+);</code></pre>
+
+    <h4>chapters</h4>
+    <pre><code><span class="sql-keyword">CREATE TABLE</span> chapters (
+  id <span class="sql-type">TEXT PRIMARY KEY</span>,
+  class_id <span class="sql-type">TEXT NOT NULL</span>,                 <span class="comment">-- '4', '5'</span>
+  subject_id <span class="sql-type">TEXT NOT NULL REFERENCES</span> subjects(id) <span class="sql-keyword">ON DELETE CASCADE</span>,
+  name <span class="sql-type">TEXT NOT NULL</span>,
+  display_order <span class="sql-type">INTEGER NOT NULL DEFAULT</span> 0,
+  created_at <span class="sql-type">TIMESTAMP WITH TIME ZONE DEFAULT NOW()</span>,
+  updated_at <span class="sql-type">TIMESTAMP WITH TIME ZONE DEFAULT NOW()</span>
+);
+
+<span class="comment">-- Indexes for fast lookups</span>
+<span class="sql-keyword">CREATE INDEX</span> idx_chapters_class_subject <span class="sql-keyword">ON</span> chapters(class_id, subject_id);
+<span class="sql-keyword">CREATE INDEX</span> idx_chapters_order <span class="sql-keyword">ON</span> chapters(class_id, subject_id, display_order);</code></pre>
+
+    <h4>topics</h4>
+    <pre><code><span class="sql-keyword">CREATE TABLE</span> topics (
+  id <span class="sql-type">TEXT PRIMARY KEY</span>,
+  chapter_id <span class="sql-type">TEXT NOT NULL REFERENCES</span> chapters(id) <span class="sql-keyword">ON DELETE CASCADE</span>,
+  name <span class="sql-type">TEXT NOT NULL</span>,
+  description <span class="sql-type">TEXT</span>,
+  display_order <span class="sql-type">INTEGER NOT NULL DEFAULT</span> 0,
+
+  <span class="comment">-- Textbook reference</span>
+  pdf_start_page <span class="sql-type">INTEGER</span>,
+  pdf_end_page <span class="sql-type">INTEGER</span>,
+  nctb_book_title <span class="sql-type">TEXT</span>,
+  nctb_book_pdf_url <span class="sql-type">TEXT</span>,
+
+  <span class="comment">-- Video reference</span>
+  video_title <span class="sql-type">TEXT</span>,
+  video_url <span class="sql-type">TEXT</span>,                         <span class="comment">-- HLS stream URL</span>
+  video_duration <span class="sql-type">TEXT</span>,
+
+  created_at <span class="sql-type">TIMESTAMP WITH TIME ZONE DEFAULT NOW()</span>
+);</code></pre>
+
+    <h4>users</h4>
+    <pre><code><span class="sql-keyword">CREATE TABLE</span> users (
+  id <span class="sql-type">TEXT PRIMARY KEY</span>,
+  email <span class="sql-type">TEXT UNIQUE NOT NULL</span>,
+  password_hash <span class="sql-type">TEXT NOT NULL</span>,            <span class="comment">-- PBKDF2 format: salt:hash</span>
+  name <span class="sql-type">TEXT NOT NULL</span>,
+  teaching_type <span class="sql-type">TEXT NOT NULL CHECK</span> (teaching_type <span class="sql-keyword">IN</span> (<span class="string">'primary'</span>, <span class="string">'secondary'</span>)),
+  onboarding_completed <span class="sql-type">BOOLEAN DEFAULT FALSE</span>,
+  student_listing_completed <span class="sql-type">BOOLEAN DEFAULT FALSE</span>,
+  is_new_user <span class="sql-type">BOOLEAN DEFAULT TRUE</span>,
+  created_at <span class="sql-type">TIMESTAMP WITH TIME ZONE DEFAULT NOW()</span>
+);</code></pre>
+
+    <h4>students</h4>
+    <pre><code><span class="sql-keyword">CREATE TABLE</span> students (
+  id <span class="sql-type">TEXT PRIMARY KEY</span>,
+  teacher_id <span class="sql-type">TEXT NOT NULL REFERENCES</span> users(id) <span class="sql-keyword">ON DELETE CASCADE</span>,
+  class_id <span class="sql-type">TEXT NOT NULL</span>,
+  name <span class="sql-type">TEXT NOT NULL</span>,
+  roll_number <span class="sql-type">TEXT NOT NULL</span>,
+  gender <span class="sql-type">TEXT CHECK</span> (gender <span class="sql-keyword">IN</span> (<span class="string">'male'</span>, <span class="string">'female'</span>, <span class="string">'other'</span>)),
+  guardian_name <span class="sql-type">TEXT</span>,
+  guardian_phone <span class="sql-type">TEXT</span>,
+  created_at <span class="sql-type">TIMESTAMP WITH TIME ZONE DEFAULT NOW()</span>
+);
+
+<span class="comment">-- Unique roll number per class per teacher</span>
+<span class="sql-keyword">CREATE UNIQUE INDEX</span> idx_students_unique_roll <span class="sql-keyword">ON</span> students(teacher_id, class_id, roll_number);</code></pre>
+
+    <h3>Storage Buckets</h3>
+    <table>
+        <tr>
+            <th>Bucket</th>
+            <th>Content</th>
+            <th>URL Pattern</th>
+        </tr>
+        <tr>
+            <td><code>textbook-pages</code></td>
+            <td>NCTB textbook page images</td>
+            <td><code>/{classId}/{subjectId}/{chapterId}/page-{XXX}.jpg</code></td>
+        </tr>
+        <tr>
+            <td><code>training-images</code></td>
+            <td>Training module images</td>
+            <td><code>/{courseId}/{chapterId}/{topicId}/page-{XXX}.jpg</code></td>
+        </tr>
+    </table>
+
+    <!-- Section 4: API Endpoints -->
+    <h2 class="page-break">4. API Endpoints Reference</h2>
+
+    <div class="endpoint-card">
+        <div class="endpoint-header">
+            <span class="method-badge">POST</span>
+            <span class="endpoint-path">/api/generate-quiz</span>
+        </div>
+        <p><strong>Purpose:</strong> Generate MCQ questions from textbook content using AI</p>
+        <p><strong>Rate Limit:</strong> 10 requests per minute per IP</p>
+
+        <h4>Request Body</h4>
+        <pre><code>{
+  <span class="string">"topicId"</span>: <span class="string">"t-01-01"</span>,              <span class="comment">// Required</span>
+  <span class="string">"topicName"</span>: <span class="string">"রূপময় বাংলাদেশ"</span>,
+  <span class="string">"classId"</span>: <span class="string">"4"</span>,
+  <span class="string">"subjectId"</span>: <span class="string">"bangla"</span>,
+  <span class="string">"chapterId"</span>: <span class="string">"ch-01"</span>,
+  <span class="string">"startPage"</span>: 1,                   <span class="comment">// PDF page range</span>
+  <span class="string">"endPage"</span>: 6,
+  <span class="string">"questionCount"</span>: 5,               <span class="comment">// 3-10, default: 5</span>
+  <span class="string">"difficulty"</span>: <span class="string">"medium"</span>             <span class="comment">// easy | medium | hard</span>
+}</code></pre>
+
+        <h4>Response (Success 200)</h4>
+        <pre><code>{
+  <span class="string">"success"</span>: <span class="keyword">true</span>,
+  <span class="string">"topicId"</span>: <span class="string">"t-01-01"</span>,
+  <span class="string">"questions"</span>: [
+    {
+      <span class="string">"id"</span>: <span class="string">"q1"</span>,
+      <span class="string">"question"</span>: <span class="string">"বাংলাদেশের জাতীয় ফুল কোনটি?"</span>,
+      <span class="string">"options"</span>: [<span class="string">"শাপলা"</span>, <span class="string">"গোলাপ"</span>, <span class="string">"জুঁই"</span>, <span class="string">"বেলি"</span>],
+      <span class="string">"correctAnswer"</span>: 0,
+      <span class="string">"explanation"</span>: <span class="string">"শাপলা বাংলাদেশের জাতীয় ফুল।"</span>
+    }
+  ]
+}</code></pre>
+
+        <h4>Error Responses</h4>
+        <table>
+            <tr><th>Status</th><th>Message</th><th>Reason</th></tr>
+            <tr><td>400</td><td><code>topicId is required</code></td><td>Missing required field</td></tr>
+            <tr><td>429</td><td><code>অনুগ্রহ করে কিছুক্ষণ অপেক্ষা করুন</code></td><td>Rate limit exceeded</td></tr>
+            <tr><td>503</td><td><code>AI সেবা বর্তমানে উপলব্ধ নেই</code></td><td>Invalid API key</td></tr>
+            <tr><td>500</td><td><code>কুইজ তৈরি করতে ব্যর্থ হয়েছে</code></td><td>AI generation failed</td></tr>
+        </table>
+    </div>
+
+    <div class="endpoint-card">
+        <div class="endpoint-header">
+            <span class="method-badge">POST</span>
+            <span class="endpoint-path">/api/ask</span>
+        </div>
+        <p><strong>Purpose:</strong> AI Q&A chatbot with streaming response</p>
+        <p><strong>Rate Limit:</strong> 20 requests per minute per IP</p>
+
+        <h4>Request Body</h4>
+        <pre><code>{
+  <span class="string">"question"</span>: <span class="string">"ভাগের নিয়ম কী?"</span>,      <span class="comment">// Required, max 1000 chars</span>
+  <span class="string">"topicName"</span>: <span class="string">"ভাগ"</span>,
+  <span class="string">"chatHistory"</span>: [                   <span class="comment">// Previous conversation</span>
+    { <span class="string">"role"</span>: <span class="string">"user"</span>, <span class="string">"content"</span>: <span class="string">"..."</span> },
+    { <span class="string">"role"</span>: <span class="string">"assistant"</span>, <span class="string">"content"</span>: <span class="string">"..."</span> }
+  ],
+  <span class="string">"classId"</span>: <span class="string">"4"</span>,
+  <span class="string">"startPage"</span>: 1,
+  <span class="string">"endPage"</span>: 6
+}</code></pre>
+
+        <h4>Response: Streaming Text</h4>
+        <p>The response is streamed character by character. Frontend consumption:</p>
+        <pre><code><span class="keyword">const</span> reader = response.body.getReader();
+<span class="keyword">const</span> decoder = <span class="keyword">new</span> TextDecoder();
+
+<span class="keyword">while</span> (<span class="keyword">true</span>) {
+  <span class="keyword">const</span> { done, value } = <span class="keyword">await</span> reader.read();
+  <span class="keyword">if</span> (done) <span class="keyword">break</span>;
+  <span class="keyword">const</span> chunk = decoder.decode(value);
+  displayText += chunk;  <span class="comment">// Append to UI</span>
+}</code></pre>
+    </div>
+
+    <div class="endpoint-card">
+        <div class="endpoint-header">
+            <span class="method-badge">POST</span>
+            <span class="endpoint-path">/api/generate-lesson-plan</span>
+        </div>
+        <p><strong>Purpose:</strong> Create structured lesson plan</p>
+        <p><strong>Rate Limit:</strong> 10 requests per minute</p>
+
+        <h4>Request Body</h4>
+        <pre><code>{
+  <span class="string">"className"</span>: <span class="string">"ক্লাস ৪"</span>,
+  <span class="string">"chapterName"</span>: <span class="string">"রূপময় বাংলাদেশ"</span>,
+  <span class="string">"topicName"</span>: <span class="string">"রূপময় বাংলাদেশ"</span>,
+  <span class="string">"duration"</span>: 40                      <span class="comment">// 30 | 40 | 45 | 60 minutes</span>
+}</code></pre>
+
+        <h4>Response</h4>
+        <pre><code>{
+  <span class="string">"success"</span>: <span class="keyword">true</span>,
+  <span class="string">"plan"</span>: {
+    <span class="string">"title"</span>: <span class="string">"পাঠ শিরোনাম"</span>,
+    <span class="string">"objectives"</span>: [<span class="string">"শিখনফল ১"</span>, <span class="string">"শিখনফল ২"</span>],
+    <span class="string">"materials"</span>: [<span class="string">"উপকরণ ১"</span>, <span class="string">"উপকরণ ২"</span>],
+    <span class="string">"activities"</span>: [
+      { <span class="string">"name"</span>: <span class="string">"শুরু"</span>, <span class="string">"duration"</span>: <span class="string">"৫ মিনিট"</span>, <span class="string">"description"</span>: <span class="string">"..."</span> }
+    ],
+    <span class="string">"assessment"</span>: <span class="string">"মূল্যায়ন পদ্ধতি"</span>,
+    <span class="string">"homework"</span>: <span class="string">"বাড়ির কাজ"</span>
+  }
+}</code></pre>
+    </div>
+
+    <div class="endpoint-card">
+        <div class="endpoint-header">
+            <span class="method-badge get">GET</span>
+            <span class="endpoint-path">/api/proxy</span>
+        </div>
+        <p><strong>Purpose:</strong> Proxy for HLS video streaming (CORS bypass)</p>
+
+        <h4>Query Parameters</h4>
+        <table>
+            <tr><th>Parameter</th><th>Type</th><th>Description</th></tr>
+            <tr><td><code>url</code></td><td>string</td><td>Full URL to proxy (m3u8 or ts file)</td></tr>
+        </table>
+
+        <h4>Response</h4>
+        <p>Returns proxied content with CORS headers. M3U8 playlists are rewritten to route segments through proxy.</p>
+    </div>
+
+    <!-- Section 5: Supabase Integration -->
+    <h2>5. Supabase Integration</h2>
+
+    <h3>5.1 Client Initialization</h3>
+    <p><strong>File:</strong> <code>src/lib/supabase.ts</code></p>
+
+    <pre><code><span class="keyword">import</span> { createClient } <span class="keyword">from</span> <span class="string">'@supabase/supabase-js'</span>;
+
+<span class="keyword">const</span> supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+<span class="keyword">const</span> supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+<span class="keyword">if</span> (!supabaseUrl || !supabaseAnonKey) {
+  <span class="keyword">throw new</span> Error(<span class="string">'Supabase configuration missing'</span>);
+}
+
+<span class="keyword">export const</span> supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: {
+    persistSession: <span class="keyword">false</span>,    <span class="comment">// We handle our own sessions</span>
+    autoRefreshToken: <span class="keyword">false</span>,
+  },
+});
+
+<span class="comment">// Helper to get public URL for storage files</span>
+<span class="keyword">export const</span> <span class="function">getStorageUrl</span> = (bucket: string, path: string): string => {
+  <span class="keyword">const</span> { data } = supabase.storage.from(bucket).getPublicUrl(path);
+  <span class="keyword">return</span> data.publicUrl;
+};</code></pre>
+
+    <h3>5.2 Content Fetching with Caching</h3>
+    <pre><code><span class="comment">// In-memory cache</span>
+<span class="keyword">const</span> chaptersCache = <span class="keyword">new</span> Map();
+<span class="keyword">const</span> CACHE_TTL = 5 * 60 * 1000; <span class="comment">// 5 minutes</span>
+
+<span class="keyword">export async function</span> <span class="function">getCachedChapters</span>(classId, subjectId) {
+  <span class="keyword">const</span> key = `${classId}-${subjectId}`;
+  <span class="keyword">const</span> cached = chaptersCache.get(key);
+
+  <span class="comment">// Return cached if fresh</span>
+  <span class="keyword">if</span> (cached && Date.now() - cached.timestamp < CACHE_TTL) {
+    <span class="keyword">return</span> cached.data;
+  }
+
+  <span class="comment">// Fetch from Supabase</span>
+  <span class="keyword">const</span> { data, error } = <span class="keyword">await</span> supabase
+    .from(<span class="string">'chapters'</span>)
+    .select(<span class="string">`
+      id, name, display_order,
+      topics (id, name, pdf_start_page, pdf_end_page, video_url)
+    `</span>)
+    .eq(<span class="string">'class_id'</span>, classId)
+    .eq(<span class="string">'subject_id'</span>, subjectId)
+    .order(<span class="string">'display_order'</span>, { ascending: <span class="keyword">true</span> });
+
+  <span class="comment">// Update cache</span>
+  chaptersCache.set(key, { data, timestamp: Date.now() });
+  <span class="keyword">return</span> data;
+}</code></pre>
+
+    <!-- Section 6: AI Integration -->
+    <h2>6. AI Integration (Google Gemini)</h2>
+
+    <h3>6.1 Model Setup</h3>
+    <pre><code><span class="keyword">import</span> { GoogleGenerativeAI } <span class="keyword">from</span> <span class="string">"@google/generative-ai"</span>;
+
+<span class="keyword">const</span> genAI = <span class="keyword">new</span> GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+
+<span class="comment">// For quiz/summary (with images)</span>
+<span class="keyword">const</span> model = genAI.getGenerativeModel({
+  model: <span class="string">"models/gemini-2.0-flash"</span>,
+  systemInstruction: SYSTEM_PROMPT,
+});
+
+<span class="comment">// For chat (streaming)</span>
+<span class="keyword">const</span> chatModel = genAI.getGenerativeModel({
+  model: <span class="string">"models/gemini-2.0-flash"</span>,
+  systemInstruction: CHAT_SYSTEM_PROMPT,
+  generationConfig: {
+    temperature: 0.8,
+    maxOutputTokens: 800,
+  },
+});</code></pre>
+
+    <h3>6.2 System Prompts</h3>
+    <div class="info-box">
+        <strong>Quiz Generation Prompt:</strong> Instructs AI to generate MCQ questions in Bengali from textbook images. Specifies JSON output format with question, options, correctAnswer, and explanation.
+    </div>
+
+    <h3>6.3 Vision Model Usage</h3>
+    <pre><code><span class="comment">// Build content with images + text</span>
+<span class="keyword">const</span> imageParts = <span class="keyword">await</span> getImagePartsForGemini(imageUrls);
+<span class="keyword">const</span> contentParts = [
+  ...imageParts,  <span class="comment">// Images first</span>
+  { text: prompt }  <span class="comment">// Then text prompt</span>
+];
+
+<span class="comment">// Generate with vision</span>
+<span class="keyword">const</span> result = <span class="keyword">await</span> model.generateContent(contentParts);
+<span class="keyword">const</span> responseText = result.response.text();</code></pre>
+
+    <h3>6.4 JSON Extraction from AI Response</h3>
+    <pre><code><span class="comment">/**
+ * Extract JSON from AI response with multiple fallback strategies
+ */</span>
+<span class="keyword">export function</span> <span class="function">extractJSONFromAIResponse</span>&lt;T&gt;(text: string) {
+  <span class="comment">// Strategy 1: Direct parse</span>
+  <span class="keyword">try</span> {
+    <span class="keyword">return</span> { success: <span class="keyword">true</span>, data: JSON.parse(text.trim()) };
+  } <span class="keyword">catch</span> {}
+
+  <span class="comment">// Strategy 2: Extract JSON array [...]</span>
+  <span class="keyword">const</span> arrayMatch = text.match(/\[[\s\S]*\]/);
+  <span class="keyword">if</span> (arrayMatch) {
+    <span class="keyword">try</span> {
+      <span class="keyword">return</span> { success: <span class="keyword">true</span>, data: JSON.parse(arrayMatch[0]) };
+    } <span class="keyword">catch</span> {}
+  }
+
+  <span class="comment">// Strategy 3: Extract JSON object {...}</span>
+  <span class="keyword">const</span> objectMatch = text.match(/\{[\s\S]*\}/);
+  <span class="keyword">if</span> (objectMatch) {
+    <span class="keyword">try</span> {
+      <span class="keyword">return</span> { success: <span class="keyword">true</span>, data: JSON.parse(objectMatch[0]) };
+    } <span class="keyword">catch</span> {}
+  }
+
+  <span class="keyword">return</span> { success: <span class="keyword">false</span>, error: <span class="string">'Could not extract valid JSON'</span> };
+}</code></pre>
+
+    <!-- Section 7: Security Utilities -->
+    <h2>7. Security Utilities</h2>
+
+    <h3>7.1 Rate Limiting</h3>
+    <pre><code><span class="keyword">const</span> rateLimitStore = <span class="keyword">new</span> Map();
+<span class="keyword">const</span> MAX_ENTRIES = 10000;
+
+<span class="keyword">export function</span> <span class="function">checkRateLimit</span>(identifier, options = {}) {
+  <span class="keyword">const</span> { maxRequests = 10, windowMs = 60000 } = options;
+  <span class="keyword">const</span> now = Date.now();
+
+  <span class="keyword">const</span> entry = rateLimitStore.get(identifier);
+
+  <span class="comment">// New or expired entry</span>
+  <span class="keyword">if</span> (!entry || now > entry.resetTime) {
+    <span class="keyword">const</span> resetTime = now + windowMs;
+    rateLimitStore.set(identifier, { count: 1, resetTime, lastAccess: now });
+    <span class="keyword">return</span> { allowed: <span class="keyword">true</span>, remaining: maxRequests - 1, resetTime };
+  }
+
+  <span class="comment">// Rate limit exceeded</span>
+  <span class="keyword">if</span> (entry.count >= maxRequests) {
+    <span class="keyword">return</span> { allowed: <span class="keyword">false</span>, remaining: 0, resetTime: entry.resetTime };
+  }
+
+  <span class="comment">// Increment count</span>
+  entry.count++;
+  rateLimitStore.set(identifier, entry);
+  <span class="keyword">return</span> { allowed: <span class="keyword">true</span>, remaining: maxRequests - entry.count, resetTime: entry.resetTime };
+}</code></pre>
+
+    <h3>7.2 XSS Sanitization</h3>
+    <pre><code><span class="keyword">export function</span> <span class="function">sanitizeString</span>(str: string): string {
+  <span class="keyword">if</span> (<span class="keyword">typeof</span> str !== <span class="string">'string'</span>) <span class="keyword">return</span> <span class="string">''</span>;
+
+  <span class="keyword">return</span> str
+    .replace(/&/g, <span class="string">'&amp;amp;'</span>)
+    .replace(/</g, <span class="string">'&amp;lt;'</span>)
+    .replace(/>/g, <span class="string">'&amp;gt;'</span>)
+    .replace(/"/g, <span class="string">'&amp;quot;'</span>)
+    .replace(/'/g, <span class="string">'&amp;#x27;'</span>)
+    .trim()
+    .slice(0, 10000);  <span class="comment">// Max 10k characters</span>
+}</code></pre>
+
+    <h3>7.3 Password Hashing (PBKDF2)</h3>
+    <pre><code><span class="comment">/**
+ * Hash password using PBKDF2
+ * Returns format: salt:hash
+ */</span>
+<span class="keyword">export const</span> <span class="function">hashPassword</span> = <span class="keyword">async</span> (password: string): Promise&lt;string&gt; => {
+  <span class="keyword">const</span> salt = generateSalt();
+  <span class="keyword">const</span> encoder = <span class="keyword">new</span> TextEncoder();
+
+  <span class="keyword">const</span> keyMaterial = <span class="keyword">await</span> crypto.subtle.importKey(
+    <span class="string">'raw'</span>, encoder.encode(password), { name: <span class="string">'PBKDF2'</span> }, <span class="keyword">false</span>, [<span class="string">'deriveBits'</span>]
+  );
+
+  <span class="keyword">const</span> derivedBits = <span class="keyword">await</span> crypto.subtle.deriveBits(
+    {
+      name: <span class="string">'PBKDF2'</span>,
+      salt: encoder.encode(salt),
+      iterations: 100000,
+      hash: <span class="string">'SHA-256'</span>
+    },
+    keyMaterial, 256
+  );
+
+  <span class="keyword">const</span> hashHex = Array.from(<span class="keyword">new</span> Uint8Array(derivedBits))
+    .map(b => b.toString(16).padStart(2, <span class="string">'0'</span>)).join(<span class="string">''</span>);
+
+  <span class="keyword">return</span> `${salt}:${hashHex}`;
+};</code></pre>
+
+    <!-- Section 8: Backend-Frontend Connection -->
+    <h2>8. Backend-Frontend Connection</h2>
+
+    <h3>API Contract</h3>
+    <table>
+        <tr>
+            <th>Endpoint</th>
+            <th>Method</th>
+            <th>Content-Type</th>
+            <th>Response Type</th>
+        </tr>
+        <tr>
+            <td><code>/api/generate-quiz</code></td>
+            <td>POST</td>
+            <td>application/json</td>
+            <td>JSON</td>
+        </tr>
+        <tr>
+            <td><code>/api/ask</code></td>
+            <td>POST</td>
+            <td>application/json</td>
+            <td>Streaming text</td>
+        </tr>
+        <tr>
+            <td><code>/api/generate-summary</code></td>
+            <td>POST</td>
+            <td>application/json</td>
+            <td>JSON</td>
+        </tr>
+        <tr>
+            <td><code>/api/generate-lesson-plan</code></td>
+            <td>POST</td>
+            <td>application/json</td>
+            <td>JSON</td>
+        </tr>
+        <tr>
+            <td><code>/api/extract-khata-marks</code></td>
+            <td>POST</td>
+            <td>application/json</td>
+            <td>JSON</td>
+        </tr>
+        <tr>
+            <td><code>/api/proxy</code></td>
+            <td>GET</td>
+            <td>-</td>
+            <td>Proxied content</td>
+        </tr>
+    </table>
+
+    <h3>Error Response Format</h3>
+    <pre><code><span class="keyword">interface</span> ErrorResponse {
+  error: string;           <span class="comment">// Bengali error message</span>
+  details?: object;        <span class="comment">// Optional debug info</span>
+}
+
+<span class="comment">// Frontend should handle:</span>
+<span class="comment">// 429: Rate limited - show "wait" message</span>
+<span class="comment">// 503: Service unavailable - show "try later"</span>
+<span class="comment">// 400: Bad request - show validation error</span>
+<span class="comment">// 500: Server error - show generic error</span></code></pre>
+
+    <!-- Section 9: Flowcharts -->
+    <h2 class="page-break">9. Flowcharts & Diagrams</h2>
+
+    <div class="diagram-container">
+        <div class="diagram-title">9.1 API Request Lifecycle</div>
+        <div class="mermaid">
+flowchart TD
+    A[Request Received] --> B[Get Client IP]
+    B --> C{Rate Limited?}
+
+    C -->|Yes| D[Return 429]
+    C -->|No| E[Validate Body]
+
+    E --> F{Valid?}
+    F -->|No| G[Return 400]
+    F -->|Yes| H[Sanitize Inputs]
+
+    H --> I[Check API Key]
+    I --> J{Key Valid?}
+
+    J -->|No| K[Return 503]
+    J -->|Yes| L[Fetch Required Data]
+
+    L --> M[Call External Service]
+    M --> N{Success?}
+
+    N -->|No| O[Return 500]
+    N -->|Yes| P[Format Response]
+
+    P --> Q[Return 200]
+
+    style A fill:#354894,color:#fff
+    style D fill:#f59e0b,color:#fff
+    style G fill:#ee3d5e,color:#fff
+    style K fill:#ee3d5e,color:#fff
+    style O fill:#ee3d5e,color:#fff
+    style Q fill:#10b981,color:#fff
+        </div>
+    </div>
+
+    <div class="diagram-container">
+        <div class="diagram-title">9.2 Quiz Generation Pipeline</div>
+        <div class="mermaid">
+flowchart TD
+    A[POST /api/generate-quiz] --> B[Rate Limit Check]
+    B --> C[Validate Request]
+    C --> D[Sanitize Inputs]
+
+    D --> E{Training Quiz?}
+    E -->|Yes| F[Load Training Images]
+    E -->|No| G[Load Textbook Images]
+
+    F --> H[getTrainingImagePartsForGemini]
+    G --> I[getTextbookImages]
+    I --> J[getImagePartsForGemini]
+
+    H --> K[Build Prompt]
+    J --> K
+
+    K --> L[Select System Prompt]
+    L --> M[Initialize Gemini Model]
+
+    M --> N["generateContent(images + text)"]
+    N --> O{Timeout?}
+
+    O -->|Yes| P[Return Timeout Error]
+    O -->|No| Q[Get Response Text]
+
+    Q --> R[extractJSONFromAIResponse]
+    R --> S{Valid JSON?}
+
+    S -->|No| T[Return Parse Error]
+    S -->|Yes| U[Add Question IDs]
+
+    U --> V[Return Questions]
+
+    style A fill:#354894,color:#fff
+    style P fill:#ee3d5e,color:#fff
+    style T fill:#ee3d5e,color:#fff
+    style V fill:#10b981,color:#fff
+        </div>
+    </div>
+
+    <div class="diagram-container">
+        <div class="diagram-title">9.3 Database Query Flow</div>
+        <div class="mermaid">
+flowchart TD
+    A[Content Request] --> B{Cache Fresh?}
+
+    B -->|Yes| C[Return Cached Data]
+    B -->|No| D[Query Supabase]
+
+    D --> E["supabase.from('chapters')"]
+    E --> F[".select() with joins"]
+    F --> G[".eq() filters"]
+    G --> H[".order() by display_order"]
+
+    H --> I{Query Success?}
+    I -->|No| J[Log Error]
+    J --> K[Return Empty Array]
+
+    I -->|Yes| L[Transform Data Format]
+    L --> M[Merge with Local Data]
+    M --> N[Update Cache]
+    N --> O[Return Data]
+
+    style A fill:#354894,color:#fff
+    style C fill:#10b981,color:#fff
+    style K fill:#f59e0b,color:#fff
+    style O fill:#10b981,color:#fff
+        </div>
+    </div>
+
+    <div class="diagram-container">
+        <div class="diagram-title">9.4 Rate Limiting Flow</div>
+        <div class="mermaid">
+flowchart TD
+    A[API Request] --> B[getClientIdentifier]
+    B --> C[Extract IP from Headers]
+
+    C --> D[checkRateLimit]
+    D --> E[Get Entry from Store]
+
+    E --> F{Entry Exists?}
+    F -->|No| G[Create New Entry]
+    G --> H["count = 1"]
+    H --> I[Set resetTime]
+    I --> J["Return: allowed=true"]
+
+    F -->|Yes| K{Expired?}
+    K -->|Yes| G
+
+    K -->|No| L{"count >= max?"}
+    L -->|Yes| M["Return: allowed=false"]
+
+    L -->|No| N[Increment count]
+    N --> O[Update lastAccess]
+    O --> J
+
+    style A fill:#354894,color:#fff
+    style J fill:#10b981,color:#fff
+    style M fill:#ee3d5e,color:#fff
+        </div>
+    </div>
+
+    <div class="diagram-container">
+        <div class="diagram-title">9.5 Streaming Response Flow (Sequence Diagram)</div>
+        <div class="mermaid">
+sequenceDiagram
+    participant F as Frontend
+    participant A as API Route
+    participant G as Gemini AI
+
+    F->>A: POST /api/ask
+    A->>A: Rate limit check
+    A->>A: Validate & sanitize input
+    A->>A: Fetch textbook images
+
+    A->>G: generateContent(images + prompt)
+    G-->>A: Complete response text
+
+    A->>A: createStreamingResponse()
+
+    loop For each character
+        A-->>F: Send 1-3 chars
+        Note over F: Append to display
+    end
+
+    F->>F: Add to chatHistory
+    Note over F: Response complete
+        </div>
+    </div>
+
+    <h2>Quick Reference</h2>
+
+    <h3>API Response Codes</h3>
+    <table>
+        <tr>
+            <th>Code</th>
+            <th>Meaning</th>
+            <th>When Used</th>
+        </tr>
+        <tr>
+            <td><strong>200</strong></td>
+            <td>Success</td>
+            <td>Request completed</td>
+        </tr>
+        <tr>
+            <td><strong>400</strong></td>
+            <td>Bad Request</td>
+            <td>Invalid input</td>
+        </tr>
+        <tr>
+            <td><strong>429</strong></td>
+            <td>Too Many Requests</td>
+            <td>Rate limited</td>
+        </tr>
+        <tr>
+            <td><strong>500</strong></td>
+            <td>Server Error</td>
+            <td>Processing failed</td>
+        </tr>
+        <tr>
+            <td><strong>503</strong></td>
+            <td>Service Unavailable</td>
+            <td>API key invalid</td>
+        </tr>
+    </table>
+
+    <h3>Common Import Patterns</h3>
+    <pre><code><span class="comment">// Supabase</span>
+<span class="keyword">import</span> { supabase, getStorageUrl } <span class="keyword">from</span> <span class="string">"@/lib/supabase"</span>;
+
+<span class="comment">// API Utilities</span>
+<span class="keyword">import</span> {
+  checkRateLimit,
+  getClientIdentifier,
+  validateRequestBody,
+  sanitizeString,
+  extractJSONFromAIResponse,
+  withTimeout,
+  createStreamingResponse,
+} <span class="keyword">from</span> <span class="string">"@/lib/apiUtils"</span>;
+
+<span class="comment">// Content</span>
+<span class="keyword">import</span> { getCachedChapters, getCachedTrainingCourses } <span class="keyword">from</span> <span class="string">"@/lib/content"</span>;
+
+<span class="comment">// Images</span>
+<span class="keyword">import</span> { getTextbookImages, getImagePartsForGemini } <span class="keyword">from</span> <span class="string">"@/lib/textbookImageHelper"</span>;</code></pre>
+
+    <div class="highlight-box">
+        <strong>For frontend documentation, see:</strong> FRONTEND_TEAM_DOCUMENTATION.html
+    </div>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis'
+            },
+            sequence: {
+                useMaxWidth: true,
+                showSequenceNumbers: false
+            }
+        });
+    </script>
+</body>
+</html>

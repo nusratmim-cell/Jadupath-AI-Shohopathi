@@ -1,0 +1,87 @@
+╔══════════════════════════════════════════════════════════════════╗
+║          JADUPATH AI SHOHOPATHI - জাদুপাঠ AI শহপাঠী              ║
+║              Teacher SaaS Platform for Bangladesh                 ║
+╚══════════════════════════════════════════════════════════════════╝
+
+🎯 WHAT IS THIS PROJECT?
+========================
+An AI-powered teaching assistant for Bangladeshi primary school
+teachers (Class 4-5). Features include:
+- AI Quiz Generator
+- Lesson Planner
+- Student Management
+- Teacher Training (6 modules)
+- OCR for marks extraction
+
+
+📁 IMPORTANT FOLDERS (Read These!)
+==================================
+
+1. docs/           → All documentation (START HERE!)
+   └── README.md   → Documentation index
+
+2. src/            → Application source code
+   └── app/        → Pages and API routes
+   └── components/ → UI components
+   └── lib/        → Business logic
+
+3. content/        → Educational curriculum content
+   └── class-4/    → Class 4 materials
+   └── class-5/    → Class 5 materials
+   └── training/   → Teacher training modules
+
+4. assets/logos/   → Brand logos
+
+
+⚙️ TECHNICAL FOLDERS (For Developers Only)
+==========================================
+- node_modules/  → Dependencies (auto-generated, delete before sharing)
+- public/        → Static files (icons, manifest)
+- scripts/       → Database setup scripts
+- supabase/      → Database migrations
+- certificates/  → SSL certificates (dev only)
+- .next/         → Build output (auto-generated)
+
+
+📄 CONFIG FILES (Don't Modify Unless You Know)
+==============================================
+- package.json      → Dependencies list
+- next.config.ts    → Next.js settings
+- tsconfig.json     → TypeScript settings
+- .env.example      → Environment template
+- vercel.json       → Deployment settings
+
+
+🚀 HOW TO RUN THIS PROJECT
+==========================
+1. Install Node.js (v18+)
+2. Open terminal in this folder
+3. Run: npm install
+4. Copy .env.example to .env.local (fill in API keys)
+5. Run: npm run dev
+6. Open: http://localhost:3000
+
+
+📖 DOCUMENTATION GUIDE
+======================
+docs/
+├── README.md                    → Start here!
+├── api/API_DOCUMENTATION.md     → API reference
+├── guides/SUPABASE_SETUP.md     → Database setup
+├── guides/VERCEL_DEPLOYMENT.md  → Deployment guide
+├── team/FRONTEND_TEAM_*.md      → Frontend docs
+└── team/BACKEND_TEAM_*.md       → Backend docs
+
+
+💡 BEFORE UPLOADING TO GOOGLE DRIVE
+===================================
+Delete these folders to reduce size (they can be regenerated):
+- node_modules/  (300+ MB - run 'npm install' to regenerate)
+- .next/         (build cache)
+
+Keep everything else!
+
+
+📧 CONTACT
+==========
+For help: support@jadupath.com
